@@ -37,7 +37,12 @@ const stile = (p, extra = '') => `<style>
 ${extra}</style>`
 
 // ---------------------------------------------------------------- la sezione della parete
-// Parete in prospettiva cavaliera (§5, stile «Misto»): quattro blocchi con faccia in sezione, faccia superiore e fianco.
+// Parete in prospettiva cavaliera (§5, stile «Misto»): cinque blocchi con faccia in sezione, faccia superiore e fianco.
+// Gli strati sono quelli della stratigrafia della parete perimetrale (§2, scheda arrivata il 9 dicembre 2026), da fuori a dentro:
+// rasatura con rete e finitura ai silicati (1 cm), polistirene espanso (7,3 cm), calcestruzzo armato (16,5 cm), polistirene
+// espanso (nella scheda senza misura scritta: in scala circa 6,2 cm), controparete (intercapedine d'aria di circa 2 cm, struttura
+// da 5 cm con pannello in fibra di vetro, lastra in gesso fibrato e lastra in gesso rivestito da 1,25 cm).
+// Gli spessori sono in proporzione ai centimetri della scheda; la rasatura e le due lastre sono un po' più spesse, per vedersi.
 // Lo stacco tra gli strati lo governa una sola variabile CSS, --bd-esplodi (1 = staccati, 0 = parete ricomposta):
 // senza la variabile (niente JavaScript) la parete è composta con le quote; con JavaScript il CSS della pagina la mette a 1
 // (.bd-js) e GSAP la riporta a 0 mentre scorri; con la riduzione del movimento è già composta.
@@ -45,17 +50,33 @@ ${extra}</style>`
 // Gli strati sono gruppi con classe bd-strato e data-strato (niente id: la stessa parete può comparire due volte nella pagina).
 function sezione() {
   const p = 'bds'
-  const spessori = [30, 72, 30, 9] // isolante esterno, calcestruzzo armato, isolante interno, intonaco (non in scala)
-  const stacchi = [-36, -12, 12, 36] // spostamento di ogni strato quando la parete è staccata
+  const u = 3.45 // unità di disegno per centimetro
+  const lastra = 4.6 // 1,25 cm ingrossata a 4,6 unità
+  const controparete = [2 * u, 5 * u, lastra, lastra] // intercapedine, struttura con fibra di vetro, gesso fibrato, gesso rivestito
+  const spessori = [5, 7.3 * u, 16.5 * u, 6.2 * u, controparete.reduce((a, b) => a + b, 0)]
+  const stacchi = [-40, -20, 0, 20, 40] // spostamento di ogni strato quando la parete è staccata
   const H = 176
   const [dx, dy] = [64, -40] // profondità della prospettiva cavaliera
-  const x0 = 48
+  const x0 = 46
   const yTop = 52
   const yBot = yTop + H
   const bordi = spessori.reduce((acc, t) => [...acc, acc[acc.length - 1] + t], [x0])
-  const retini = ['eps', 'cls', 'eps', 'int']
+  const retini = ['int', 'eps', 'cls', 'eps', null]
   const facciaSopra = (x, t) => pathPoligono([[x, yTop], [x + t, yTop], [x + t + dx, yTop + dy], [x + dx, yTop + dy]])
   const fianco = (x, t) => pathPoligono([[x + t, yTop], [x + t + dx, yTop + dy], [x + t + dx, yBot + dy], [x + t, yBot]])
+  const rettangolo = (x, t, classe) => `<rect x="${n(x)}" y="${yTop}" width="${n(t)}" height="${H}"${classe}/>`
+
+  // La controparete: dentro lo stesso blocco l'intercapedine vuota, la struttura con la fibra di vetro e le due lastre di gesso
+  const internoControparete = (x) => {
+    const [aria, struttura] = controparete
+    const xs = [x + aria, x + aria + struttura, x + aria + struttura + lastra]
+    return [
+      rettangolo(xs[0], struttura, ` fill="url(#${p}-lana)"`),
+      rettangolo(xs[1], lastra, ` fill="url(#${p}-int)"`),
+      rettangolo(xs[2], lastra, ` fill="url(#${p}-int)"`),
+      ...xs.map((xi) => linea(xi, yTop, xi, yBot, `${p}-l ${p}-sottile`)),
+    ].join('')
+  }
 
   const strati = spessori
     .map((t, i) => {
@@ -68,14 +89,15 @@ function sezione() {
               )
               .join('')}</g>`
           : ''
+      const riempimento = retini[i] ? rettangolo(x, t, ` fill="url(#${p}-${retini[i]})"`) : internoControparete(x)
       return `<g class="bd-strato bd-strato-${i + 1}" data-strato="${i + 1}">
 <path d="${facciaSopra(x, t)}" class="${p}-pieno"/><path d="${facciaSopra(x, t)}" class="${p}-ombra1"/>
 <path d="${fianco(x, t)}" class="${p}-pieno"/><path d="${fianco(x, t)}" class="${p}-ombra2"/>
-<rect x="${n(x)}" y="${yTop}" width="${t}" height="${H}" class="${p}-pieno"/>
-<rect x="${n(x)}" y="${yTop}" width="${t}" height="${H}" fill="url(#${p}-${retini[i]})"/>
+${rettangolo(x, t, ` class="${p}-pieno"`)}
+${riempimento}
 ${tondini}
 <path d="${facciaSopra(x, t)}" class="${p}-l"/><path d="${fianco(x, t)}" class="${p}-l"/>
-<rect x="${n(x)}" y="${yTop}" width="${t}" height="${H}" class="${p}-l"/>
+${rettangolo(x, t, ` class="${p}-l"`)}
 </g>`
     })
     .join('')
@@ -88,9 +110,10 @@ ${linea(bordi[0], yq, bordi[bordi.length - 1], yq, `${p}-q`)}${bordi.map((xi) =>
 </g>`
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 301 272" width="301" height="272" role="img" aria-labelledby="${p}t" class="${p}">
-<title id="${p}t">Parete in prospettiva: isolante esterno, calcestruzzo armato, isolante interno, intonaco</title>
+<title id="${p}t">Parete in prospettiva: rasatura esterna, isolante esterno, calcestruzzo armato, isolante interno, controparete</title>
 <style>
 .${p}-l{fill:none;stroke:var(--bd-testo,#1F2326);stroke-width:1.3;stroke-linejoin:round}
+.${p}-sottile{stroke-width:1}
 .${p}-pieno{fill:var(--bd-carta,#F8F7F5)}
 .${p}-ombra1{fill:var(--bd-testo,#1F2326);fill-opacity:.07}
 .${p}-ombra2{fill:var(--bd-testo,#1F2326);fill-opacity:.15}
@@ -99,7 +122,7 @@ ${linea(bordi[0], yq, bordi[bordi.length - 1], yq, `${p}-q`)}${bordi.map((xi) =>
 .${p}-tondino{fill:var(--bd-tondino,#B4542D);stroke:var(--bd-testo,#1F2326);stroke-width:.8}
 .${p}-q{fill:none;stroke:var(--bd-dettaglio,#A87B4F);stroke-width:1.4;stroke-linecap:round}
 .${p} .bd-strato{transform:translateX(calc(var(--bd-esplodi,0) * var(--bd-stacco,0px)))}
-.${p} .bd-strato-1{--bd-stacco:${stacchi[0]}px}.${p} .bd-strato-2{--bd-stacco:${stacchi[1]}px}.${p} .bd-strato-3{--bd-stacco:${stacchi[2]}px}.${p} .bd-strato-4{--bd-stacco:${stacchi[3]}px}
+${stacchi.map((s, i) => `.${p} .bd-strato-${i + 1}{--bd-stacco:${s}px}`).join('')}
 .${p}-quote{opacity:calc(1 - var(--bd-esplodi,0))}
 .bd-tema-scuro .${p}-luce{filter:url(#${p}-alone)}
 @media (prefers-reduced-motion:reduce){.${p} .bd-strato{transform:none}.${p}-quote{opacity:1}}
@@ -108,6 +131,7 @@ ${linea(bordi[0], yq, bordi[bordi.length - 1], yq, `${p}-q`)}${bordi.map((xi) =>
 <pattern id="${p}-eps" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M0 6Q3 0 6 6T12 6" class="${p}-retino" opacity=".6"/></pattern>
 <pattern id="${p}-cls" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" class="${p}-punto" opacity=".6"/><path d="M9 8.5l2.4 3.9H6.6Z" class="${p}-retino" opacity=".55"/><circle cx="11.5" cy="2.5" r=".6" class="${p}-punto" opacity=".55"/></pattern>
 <pattern id="${p}-int" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".55" class="${p}-punto" opacity=".7"/></pattern>
+<pattern id="${p}-lana" width="8" height="10" patternUnits="userSpaceOnUse"><path d="M0 0L4 5L0 10M4 0L8 5L4 10" class="${p}-retino" opacity=".5"/></pattern>
 <filter id="${p}-alone" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
 ${strati}

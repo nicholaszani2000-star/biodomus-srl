@@ -33,6 +33,14 @@
     -webkit-text-size-adjust: 100%;
   }
 
+  /* Sotto i 768 px la barra mobile è fissa in basso (circa 73 px, più il banner dei cookie quando c'è): quello che
+     riceve il focus con il Tab si ferma sopra la barra, non sotto (§9: focus visibile) */
+  @media (max-width: 767px) {
+    html {
+      scroll-padding-bottom: calc(88px + var(--bd-banner-h, 0px));
+    }
+  }
+
   body {
     margin: 0;
     background-color: var(--bd-fondo);
@@ -945,7 +953,7 @@ html[data-angolo='investo'] .bd-v-investo {
   }
 }
 
-/* ---------- Illustrazioni AI sfumate (§2: sempre con la dicitura «Illustrazione», mai presentate come case costruite) ---------- */
+/* ---------- Immagini sfumate (§2): foto dell'archivio con la dicitura «Foto…», illustrazioni con «Illustrazione» ---------- */
 
 @layer components {
   .bd-illustrazione {
@@ -1001,12 +1009,10 @@ html[data-angolo='investo'] .bd-v-investo {
     padding-top: 24px;
   }
 
-  .bd-illustrazione--villa-dal-disegno .bd-illustrazione__img {
-    object-position: 30% 50%;
-  }
-
-  .bd-illustrazione--villa-tramonto .bd-illustrazione__img {
-    object-position: 58% 50%;
+  /* I ritagli delle foto hanno già la proporzione della fascia (studio/immagini.mjs): niente spostamenti */
+  .bd-illustrazione--foto-villette .bd-illustrazione__img,
+  .bd-illustrazione--foto-casa-giardino .bd-illustrazione__img {
+    object-position: 50% 50%;
   }
 
   @media (min-width: 768px) {
@@ -1021,12 +1027,13 @@ html[data-angolo='investo'] .bd-v-investo {
       mask-composite: intersect;
     }
 
-    .bd-illustrazione--villa-dal-disegno .bd-illustrazione__cornice {
-      aspect-ratio: 1200 / 381;
+    .bd-illustrazione--foto-villette .bd-illustrazione__cornice {
+      aspect-ratio: 1170 / 371;
     }
 
-    .bd-illustrazione--villa-tramonto .bd-illustrazione__cornice {
-      aspect-ratio: 5 / 2;
+    /* La casa con il giardino è una foto verticale: la fascia larga è 16:9 perché resti intera dal tetto alla piscina */
+    .bd-illustrazione--foto-casa-giardino .bd-illustrazione__cornice {
+      aspect-ratio: 1170 / 658;
     }
 
     .bd-illustrazione--chiaro + .bd-sezione {
@@ -1466,14 +1473,16 @@ html[data-angolo='investo'] .bd-v-investo {
 .bd-sistema__tela[data-strato-attivo='1'] .bd-strato-1,
 .bd-sistema__tela[data-strato-attivo='2'] .bd-strato-2,
 .bd-sistema__tela[data-strato-attivo='3'] .bd-strato-3,
-.bd-sistema__tela[data-strato-attivo='4'] .bd-strato-4 {
+.bd-sistema__tela[data-strato-attivo='4'] .bd-strato-4,
+.bd-sistema__tela[data-strato-attivo='5'] .bd-strato-5 {
   translate: 0 -10px;
 }
 
 .bd-sistema__tela[data-strato-attivo='1'] .bd-strato-1 .bdss-l,
 .bd-sistema__tela[data-strato-attivo='2'] .bd-strato-2 .bdss-l,
 .bd-sistema__tela[data-strato-attivo='3'] .bd-strato-3 .bdss-l,
-.bd-sistema__tela[data-strato-attivo='4'] .bd-strato-4 .bdss-l {
+.bd-sistema__tela[data-strato-attivo='4'] .bd-strato-4 .bdss-l,
+.bd-sistema__tela[data-strato-attivo='5'] .bd-strato-5 .bdss-l {
   stroke: var(--bd-dettaglio);
   stroke-width: 2;
 }
@@ -1481,7 +1490,8 @@ html[data-angolo='investo'] .bd-v-investo {
 .bd-sistema__tela[data-strato-attivo='1'] .bd-strato-1 .bdss-pieno,
 .bd-sistema__tela[data-strato-attivo='2'] .bd-strato-2 .bdss-pieno,
 .bd-sistema__tela[data-strato-attivo='3'] .bd-strato-3 .bdss-pieno,
-.bd-sistema__tela[data-strato-attivo='4'] .bd-strato-4 .bdss-pieno {
+.bd-sistema__tela[data-strato-attivo='4'] .bd-strato-4 .bdss-pieno,
+.bd-sistema__tela[data-strato-attivo='5'] .bd-strato-5 .bdss-pieno {
   fill: color-mix(in srgb, var(--bd-dettaglio) 16%, var(--bd-carta));
 }
 
@@ -1584,6 +1594,18 @@ html[data-angolo='investo'] .bd-v-investo {
     color: var(--bd-testo-2);
     font-size: 0.875rem;
     font-variant-numeric: tabular-nums;
+  }
+
+  .bd-percorso__testi {
+    display: grid;
+    gap: 2px;
+  }
+
+  /* Sotto il nome della fase, allineato al nome: «Foto» o «Illustrazione», sempre visibile (§2, §10.9) */
+  .bd-percorso__tipo {
+    color: var(--bd-testo-2);
+    font-weight: 400;
+    font-size: 0.875rem;
   }
 
   .bd-percorso__nota {

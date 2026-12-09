@@ -76,7 +76,7 @@ export default function App() {
           </>
         ) : null}
         {/* Sempre subito prima del modulo (§2, §6): la casa finita prima della richiesta. */}
-        <BdIllustrazione id="villa-tramonto" sfumatura="chiaro" />
+        <BdIllustrazione id="foto-casa-giardino" sfumatura="chiaro" />
         <BdModulo />
         {quota('faq')}
         <BdFaq />

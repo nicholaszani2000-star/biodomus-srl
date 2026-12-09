@@ -23,7 +23,7 @@
 [[headers]]
   for = "/*"
   [headers.values]
-    Content-Security-Policy = "default-src 'self'; script-src 'self' 'sha256-Hloeo74i4lQL0HbaxVRf7IhRbwbKgAcr42dkez05nxo=' https://connect.facebook.net; style-src 'self' 'sha256-fPnlzAkU9SOZdmVRftlPVlXPZWOP5FerS84NV/YO/G0=' 'sha256-+0L7UaUdlS809iWumum4G33fDkeKWAbT4DO4+p+eD3c=' 'sha256-UCol3mpWqcMO5BWsYk7hVooRZFKcV5IuHcCuo9ZT5WM='; img-src 'self' https://www.facebook.com; connect-src 'self' https://connect.facebook.net https://www.facebook.com; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'sha256-Hloeo74i4lQL0HbaxVRf7IhRbwbKgAcr42dkez05nxo=' https://connect.facebook.net; style-src 'self' 'sha256-D5Uezc6BCWaY30ojaCpW7j8tdI5WXnOP9+Nqsgbg3NU=' 'sha256-h6WJrbdehhT8d1rjfmrSl8RBJTAuptzfyW6JS+8FbFM=' 'sha256-SPw67udAzeurkKn4QyGPGJJA+9gxMQEJYCWf0kJNIeY='; img-src 'self' https://www.facebook.com; connect-src 'self' https://connect.facebook.net https://www.facebook.com; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"

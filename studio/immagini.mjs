@@ -4,13 +4,15 @@
 //   src/assets/img/          foto autorizzate in AVIF e WebP, 480 · 768 · 1200 · 1600 px, senza metadati
 //   src/assets/svg/          bd-logo*.svg dal kit, positivi e negativi (mai payoff né 3D)
 //   src/assets/partner/      loghi dei partner con autorizzazione «sì»
-//   src/assets/illustrazioni/  le illustrazioni AI scelte (§2), così come le ha preparate il kit, senza metadati
+//   src/assets/foto/         le foto vere dell'archivio di Biodomus (§2): ritagli in AVIF e WebP, senza metadati
+//   src/assets/illustrazioni/  le illustrazioni AI che restano nel percorso del cantiere (§2), senza metadati
 //   public/                  favicon, icone, site.webmanifest, og-image.jpg
 //   src/content/immagini.json  manifesto: file, larghezze, width/height, alt, credito, dove, autorizzazione
 //   studio/report/contact-sheet.jpg  tutte le immagini esportate, con nome e peso
 //
 // Le foto e i loghi di un partner con autorizzazione «no» restano in studio/ e non entrano nel manifesto.
-// Le illustrazioni AI del kit (biodomus-asset/illustrazioni/): entrano solo quelle elencate in ILLUSTRAZIONI_AI (§2),
+// Le foto dell'archivio (studio/originali/foto-biodomus/) entrano con la dicitura «Foto» e un alt che comincia con «Foto:».
+// Le illustrazioni AI del kit (biodomus-asset/illustrazioni/): entrano solo quelle elencate in PERCORSO (§2),
 // sempre con la dicitura «Illustrazione» e un alt che lo dice; le altre restano in studio/.
 
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
@@ -25,6 +27,8 @@ const OUT_IMG = join(ROOT, 'src', 'assets', 'img')
 const OUT_SVG = join(ROOT, 'src', 'assets', 'svg')
 const OUT_PARTNER = join(ROOT, 'src', 'assets', 'partner')
 const OUT_ILL = join(ROOT, 'src', 'assets', 'illustrazioni')
+const OUT_FOTO = join(ROOT, 'src', 'assets', 'foto')
+const FOTO_ARCHIVIO = join(ORIGINALI, 'foto-biodomus')
 const PUBLIC = join(ROOT, 'public')
 const MANIFESTO = join(ROOT, 'src', 'content', 'immagini.json')
 const CONTACT_SHEET = join(ROOT, 'studio', 'report', 'contact-sheet.jpg')
@@ -34,38 +38,66 @@ export const LIMITE_KB = { hero: 160, altre: 120 } // a 1200 px (§9)
 const QUALITA = { avif: { da: 60, min: 40 }, webp: { da: 75, min: 40 } }
 const ASPETTO = { hero: 3 / 2, realizzazione: 4 / 3 }
 
-// Illustrazioni AI scelte da Niko il 23 novembre 2026 (CLAUDE.md §2). Per ognuna un ritaglio per il telefono e uno largo,
-// già pronti nel kit in AVIF e WebP: si copiano rinominati «bd-<id>-<larghezza>», come le foto.
-// Mai il pannello 3 del percorso: i muri sono in laterizio, non il sistema di §2.
-export const ILLUSTRAZIONI_AI = [
+// Foto vere dell'archivio di Biodomus (CLAUDE.md §2, decisione del 9 dicembre 2026). Prendono il posto delle illustrazioni AI
+// che mostravano ville di lusso e casseri diversi da quelli veri. Pubblicabili per conferma di Niko: le ha fatte Mirko o
+// Biodomus, oppure chi le ha fatte ha dato il permesso. Sono arrivate come screenshot dal telefono: in foto-biodomus/ c'è la
+// sola foto, senza le bande dello schermo. Quando arrivano gli originali ad alta risoluzione si sostituiscono e si rivedono i
+// ritagli. Ritagli in pixel della foto [sinistra, alto, larghezza, altezza], scelti a mano: la parte che conta sta nella fascia
+// che resta nitida sotto la maschera (dal 26% al 66% dell'altezza). Mai il nome dell'impresa vicino a queste foto (P1_OK).
+export const FOTO_SFUMATE = [
   {
-    id: 'villa-dal-disegno',
-    mobile: 'villa-dal-disegno-672',
-    largo: 'villa-dal-disegno-panoramica-1200',
-    alt: 'Illustrazione: una villa moderna al tramonto che a sinistra è ancora un disegno di linee e a destra è già finita.',
-    dove: "BdHero, in fondo: la casa che nasce dal disegno, sfumata dal fondo scuro dell'hero al chiaro della pagina",
+    id: 'foto-villette',
+    sorgente: 'villette-moderne.jpg',
+    mobile: { ritaglio: [0, 40, 1170, 780], larghezza: 780 },
+    largo: { ritaglio: [0, 155, 1170, 371], larghezza: 1170 },
+    alt: 'Foto: due villette moderne con intonaco grigio chiaro, balconi in vetro e tapparelle chiare.',
+    dove: "BdHero, in fondo: case vere, sfumate dal fondo scuro dell'hero al chiaro della pagina",
   },
   {
-    id: 'villa-tramonto',
-    mobile: 'villa-tramonto-640',
-    largo: 'villa-tramonto-1052',
-    alt: 'Illustrazione: una villa moderna su due piani al tramonto, con le luci accese e una piscina davanti.',
-    dove: 'subito prima del modulo (#preventivo): la casa finita, sfumata nel fondo chiaro',
+    id: 'foto-casa-giardino',
+    sorgente: 'casa-con-piscina.jpg',
+    mobile: { ritaglio: [0, 130, 1170, 780], larghezza: 780 },
+    largo: { ritaglio: [0, 180, 1170, 658], larghezza: 1170 },
+    alt: 'Foto: una casa a due piani con tetto a falde, balcone e pergolato, in un giardino con prato.',
+    dove: 'subito prima del modulo (#preventivo): una casa finita, sfumata nel fondo chiaro',
   },
 ]
 
-// Il percorso del cantiere in «Come funziona» (§2, scelta di Niko del 25 novembre 2026): i riquadri 1, 2, 4 e 5 del kit
-// e un riquadro 3 nuovo con le pareti in casseri isolanti (originali/biodomus-percorso-3-casseri-originale.png).
+// Il percorso del cantiere in «Come funziona» (§2): i riquadri 1, 2 e 4 restano illustrazioni AI del kit (scelta di Niko del
+// 25 novembre 2026); il 3 (pareti in casseri isolanti) e il 5 (casa finita) sono foto dell'archivio dal 9 dicembre 2026.
 // Il riquadro 3 del kit ha i muri in laterizio e non entra mai. Tutti alla stessa misura verticale 2:3.
 export const LARGHEZZA_PERCORSO = 332
 export const ALTEZZA_PERCORSO = 498
-export const PERCORSO_AI = [
+export const PERCORSO = [
   { id: 'percorso-1-progetto', kit: 'percorso-1-progetto', alt: 'Illustrazione: il progetto della casa sul tavolo, con le piante stampate, un metro e il portatile.' },
   { id: 'percorso-2-fondazioni', kit: 'percorso-2-fondazioni', alt: "Illustrazione: lo scavo con le fondazioni in calcestruzzo, i ferri d'armatura e le casseforme di legno." },
-  { id: 'percorso-3-casseri', originale: 'biodomus-percorso-3-casseri-originale.png', alt: "Illustrazione: le pareti fatte di casseri isolanti bianchi, con i ferri d'armatura e il calcestruzzo gettato dentro." },
+  {
+    id: 'percorso-3-casseri',
+    foto: 'cantiere-casseri.jpg',
+    ritaglio: [320, 330, 820, 1230],
+    alt: "Foto: un cantiere con le pareti in casseri isolanti grigi, il calcestruzzo appena gettato e i ferri d'armatura che spuntano.",
+  },
   { id: 'percorso-4-impianti', kit: 'percorso-4-impianti', alt: "Illustrazione: l'interno al grezzo, con i tubi del riscaldamento a pavimento stesi sull'isolante." },
-  { id: 'percorso-5-casa-finita', kit: 'percorso-5-casa-finita', alt: 'Illustrazione: la casa finita, bianca, con il giardino davanti.' },
+  { id: 'percorso-5-casa-finita', foto: 'casa-con-piscina.jpg', ritaglio: [173, 0, 997, 1495], alt: 'Foto: una casa finita a due piani, con il giardino e la piscina.' },
 ]
+const CREDITO_FOTO = "Foto dall'archivio di Biodomus"
+const AUTORIZZAZIONE_FOTO = 'pubblicabili per conferma di Niko del 9 dicembre 2026 (CLAUDE.md §2): di Mirko o Biodomus, o con il permesso di chi le ha fatte'
+
+/** Ritaglia una foto dell'archivio e la esporta in AVIF e WebP, senza metadati e sotto il limite di peso di §9. */
+async function esportaRitaglio(sorgente, [left, top, width, height], larghezza, altezza, destinazione) {
+  for (const formato of ['avif', 'webp']) {
+    let qualita = formato === 'avif' ? 58 : 78
+    let buffer
+    for (;;) {
+      const immagine = sharp(sorgente).rotate().extract({ left, top, width, height }).resize(larghezza, altezza, { fit: 'cover' })
+      buffer = await (formato === 'avif' ? immagine.avif({ quality: qualita, effort: 5 }) : immagine.webp({ quality: qualita, effort: 5 })).toBuffer()
+      if (kB(buffer.length) <= LIMITE_KB.altre || qualita - 5 < 40) break
+      qualita -= 5
+    }
+    if (kB(buffer.length) > LIMITE_KB.altre) throw new Error(`${basename(destinazione)}.${formato} pesa più di ${LIMITE_KB.altre} kB (§9)`)
+    writeFileSync(`${destinazione}.${formato}`, buffer)
+  }
+}
 
 const kB = (byte) => byte / 1024
 const slug = (testo) =>
@@ -285,69 +317,74 @@ async function main() {
   const ogMeta = await sharp(ogOut).metadata()
   if (ogMeta.width !== 1200 || ogMeta.height !== 630) throw new Error(`og-image ${ogMeta.width}×${ogMeta.height}: servono 1200×630`)
 
-  // 5b. Illustrazioni AI scelte (§2): copie dei ritagli del kit, verificate senza metadati ed entro i pesi di §9
-  rmSync(OUT_ILL, { recursive: true, force: true })
-  mkdirSync(OUT_ILL, { recursive: true })
-  const vociAi = []
-  for (const ill of ILLUSTRAZIONI_AI) {
+  // 5b. Foto sfumate dell'archivio (§2): un ritaglio per il telefono e uno largo, AVIF e WebP senza metadati, entro i pesi di §9
+  for (const cartella of [OUT_ILL, OUT_FOTO]) {
+    rmSync(cartella, { recursive: true, force: true })
+    mkdirSync(cartella, { recursive: true })
+  }
+  const vociSfumate = []
+  for (const foto of FOTO_SFUMATE) {
+    const sorgente = join(FOTO_ARCHIVIO, foto.sorgente)
+    if (!existsSync(sorgente)) throw new Error(`manca la foto dell'archivio ${foto.sorgente} in studio/originali/foto-biodomus/`)
     const varianti = {}
-    for (const [chiave, base] of [['mobile', ill.mobile], ['largo', ill.largo]]) {
-      const dimensioni = await sharp(join(KIT, 'illustrazioni', `${base}.avif`)).metadata()
-      for (const formato of ['avif', 'webp']) {
-        const da = join(KIT, 'illustrazioni', `${base}.${formato}`)
-        const meta = await sharp(da).metadata()
-        if (meta.exif || meta.xmp || meta.iptc) throw new Error(`${base}.${formato} ha ancora metadati: ripuliscilo prima`)
-        if (kB(statSync(da).size) > LIMITE_KB.altre) throw new Error(`${base}.${formato} pesa più di ${LIMITE_KB.altre} kB (§9)`)
-        copyFileSync(da, join(OUT_ILL, `bd-${ill.id}-${dimensioni.width}.${formato}`))
-      }
-      varianti[chiave] = { larghezza: dimensioni.width, width: dimensioni.width, height: dimensioni.height }
+    for (const chiave of ['mobile', 'largo']) {
+      const { ritaglio, larghezza } = foto[chiave]
+      const altezza = Math.round((larghezza * ritaglio[3]) / ritaglio[2])
+      await esportaRitaglio(sorgente, ritaglio, larghezza, altezza, join(OUT_FOTO, `bd-${foto.id}-${larghezza}`))
+      varianti[chiave] = { larghezza, width: larghezza, height: altezza }
     }
-    vociAi.push({
-      id: ill.id,
-      tipo: 'illustrazione-ai',
-      file: `src/assets/illustrazioni/bd-${ill.id}`,
+    vociSfumate.push({
+      id: foto.id,
+      tipo: 'foto',
+      file: `src/assets/foto/bd-${foto.id}`,
       formati: ['avif', 'webp'],
       larghezze: [varianti.mobile.larghezza, varianti.largo.larghezza],
       width: varianti.largo.width,
       height: varianti.largo.height,
       varianti,
-      alt: ill.alt,
-      credito: "Illustrazione generata con l'AI, non è una casa costruita",
-      dicitura: 'Illustrazione',
-      dove: ill.dove,
-      autorizzazione: 'scelta di Niko del 23 novembre 2026 (CLAUDE.md §2)',
+      alt: foto.alt,
+      credito: CREDITO_FOTO,
+      dicitura: 'Foto',
+      dove: foto.dove,
+      autorizzazione: AUTORIZZAZIONE_FOTO,
     })
-    report.note.push(`Illustrazione AI ${ill.id}: ${ill.mobile} e ${ill.largo} → src/assets/illustrazioni/`)
+    report.note.push(`Foto dell'archivio ${foto.id}: ritagli ${varianti.mobile.width}×${varianti.mobile.height} e ${varianti.largo.width}×${varianti.largo.height} → src/assets/foto/`)
   }
 
   // 5c. Il percorso del cantiere (§2): stessa misura per tutti i riquadri, AVIF e WebP senza metadati, entro i pesi di §9.
-  //     I riquadri del kit si ritagliano dal loro JPG; il 3 nuovo dall'originale che ha mandato Niko.
-  for (const [i, fase] of PERCORSO_AI.entries()) {
-    const sorgente = fase.originale ? join(KIT, 'originali', fase.originale) : join(KIT, 'illustrazioni', 'percorso', `${fase.kit}.jpg`)
-    const immagine = sharp(sorgente).rotate().resize(LARGHEZZA_PERCORSO, ALTEZZA_PERCORSO, { fit: 'cover', position: 'centre' })
-    for (const formato of ['avif', 'webp']) {
-      const buffer = await (formato === 'avif' ? immagine.clone().avif({ quality: 55, effort: 5 }) : immagine.clone().webp({ quality: 78, effort: 5 })).toBuffer()
-      if (kB(buffer.length) > LIMITE_KB.altre) throw new Error(`${fase.id}.${formato} pesa più di ${LIMITE_KB.altre} kB (§9)`)
-      writeFileSync(join(OUT_ILL, `bd-${fase.id}-${LARGHEZZA_PERCORSO}.${formato}`), buffer)
+  //     Le illustrazioni del kit si ritagliano dal loro JPG; le foto dell'archivio dal ritaglio scelto a mano.
+  for (const [i, fase] of PERCORSO.entries()) {
+    const destinazione = join(fase.foto ? OUT_FOTO : OUT_ILL, `bd-${fase.id}-${LARGHEZZA_PERCORSO}`)
+    if (fase.foto) {
+      await esportaRitaglio(join(FOTO_ARCHIVIO, fase.foto), fase.ritaglio, LARGHEZZA_PERCORSO, ALTEZZA_PERCORSO, destinazione)
+    } else {
+      const immagine = sharp(join(KIT, 'illustrazioni', 'percorso', `${fase.kit}.jpg`))
+        .rotate()
+        .resize(LARGHEZZA_PERCORSO, ALTEZZA_PERCORSO, { fit: 'cover', position: 'centre' })
+      for (const formato of ['avif', 'webp']) {
+        const buffer = await (formato === 'avif' ? immagine.clone().avif({ quality: 55, effort: 5 }) : immagine.clone().webp({ quality: 78, effort: 5 })).toBuffer()
+        if (kB(buffer.length) > LIMITE_KB.altre) throw new Error(`${fase.id}.${formato} pesa più di ${LIMITE_KB.altre} kB (§9)`)
+        writeFileSync(`${destinazione}.${formato}`, buffer)
+      }
     }
-    vociAi.push({
+    vociSfumate.push({
       id: fase.id,
-      tipo: 'illustrazione-ai',
+      tipo: fase.foto ? 'foto' : 'illustrazione-ai',
       gruppo: 'percorso',
       fase: i + 1,
-      file: `src/assets/illustrazioni/bd-${fase.id}`,
+      file: `src/assets/${fase.foto ? 'foto' : 'illustrazioni'}/bd-${fase.id}`,
       formati: ['avif', 'webp'],
       larghezze: [LARGHEZZA_PERCORSO],
       width: LARGHEZZA_PERCORSO,
       height: ALTEZZA_PERCORSO,
       alt: fase.alt,
-      credito: "Illustrazione generata con l'AI, non è una casa costruita",
-      dicitura: 'Illustrazione',
+      credito: fase.foto ? CREDITO_FOTO : "Illustrazione generata con l'AI, non è una casa costruita",
+      dicitura: fase.foto ? 'Foto' : 'Illustrazione',
       dove: 'BdComeFunziona: il percorso del cantiere, dal progetto alla casa finita',
-      autorizzazione: fase.originale ? 'riquadro rifatto con i casseri isolanti, scelta di Niko del 25 novembre 2026 (CLAUDE.md §2)' : 'scelta di Niko del 25 novembre 2026 (CLAUDE.md §2)',
+      autorizzazione: fase.foto ? AUTORIZZAZIONE_FOTO : 'scelta di Niko del 25 novembre 2026 (CLAUDE.md §2)',
     })
   }
-  report.note.push('Percorso del cantiere: riquadri 1, 2, 4, 5 del kit e riquadro 3 nuovo con i casseri isolanti → src/assets/illustrazioni/')
+  report.note.push('Percorso del cantiere: riquadri 1, 2, 4 illustrazioni del kit → src/assets/illustrazioni/; 3 e 5 foto dell\'archivio → src/assets/foto/')
 
   // 6. Manifesto: illustrazioni SVG disegnate per il progetto (§5), illustrazioni AI scelte e foto autorizzate
   const svg = (nome) => {
@@ -359,8 +396,8 @@ async function main() {
     {
       id: 'sezione',
       file: 'src/assets/svg/bd-sezione.svg',
-      alt: "Disegno in sezione della parete: strato isolante esterno, calcestruzzo armato con i tondini d'acciaio, strato isolante interno e intonaco.",
-      dove: 'BdSistema, disegno grande con gli strati bd-strato-1…4 che si aprono al tocco; BdHero, la sezione animata',
+      alt: "Disegno in sezione della parete, da fuori a dentro: rasatura esterna, isolante esterno, calcestruzzo armato con i tondini d'acciaio, isolante interno e controparete in lastre di gesso.",
+      dove: 'BdSistema, disegno grande con gli strati bd-strato-1…5 che si aprono al tocco; BdHero e BdChiusura, la sezione animata',
       dicitura: 'Illustrazione schematica, non in scala.',
     },
     {
@@ -395,7 +432,7 @@ async function main() {
       autorizzazione: 'non serve: disegno originale del progetto',
     }
   })
-  voci.unshift(...vociIllustrazioni, ...vociAi)
+  voci.unshift(...vociIllustrazioni, ...vociSfumate)
 
   const manifesto = {
     nota: 'Generato da studio/immagini.mjs (npm run immagini). Alt, credito e «dove» si cambiano lì, non qui.',
@@ -433,6 +470,7 @@ function fileEsportati() {
   aggiungi(OUT_SVG, (n) => n.endsWith('.svg'))
   aggiungi(OUT_PARTNER, (n) => /\.(svg|png)$/.test(n))
   aggiungi(OUT_ILL, (n) => /\.avif$/.test(n))
+  aggiungi(OUT_FOTO, (n) => /\.avif$/.test(n))
   aggiungi(PUBLIC, (n) => /\.(svg|png|ico|jpg)$/.test(n))
   return voci
 }

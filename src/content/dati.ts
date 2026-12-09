@@ -52,6 +52,11 @@ export interface DatiProgetto {
   TEMPI: string | null
   GARANZIA: string | null
   CLASSE: string | null
+  SP_RASATURA: string | null
+  SP_ISOLANTE_ESTERNO: string | null
+  SP_CALCESTRUZZO: string | null
+  SP_STRUTTURA: string | null
+  SP_LASTRA: string | null
   BUDGET_MIN: number
   REALIZZAZIONI: readonly Realizzazione[]
   STILE: 'cemento' | 'grafite' | 'misto'
@@ -142,6 +147,13 @@ export const dati = {
   TEMPI: 'circa 8 mesi dal rilascio del permesso di costruire',
   GARANZIA: null, // vuoto: non citare garanzie
   CLASSE: 'A4',
+  // Spessori della parete perimetrale, come li scrive la stratigrafia arrivata il 9 dicembre 2026 (§2).
+  // Lo strato isolante interno e l'intercapedine d'aria nella scheda non hanno una misura scritta: nessun numero in pagina.
+  SP_RASATURA: '1 cm',
+  SP_ISOLANTE_ESTERNO: '7,3 cm',
+  SP_CALCESTRUZZO: '16,5 cm',
+  SP_STRUTTURA: '5 cm',
+  SP_LASTRA: '1,25 cm',
   BUDGET_MIN: 250_000,
   REALIZZAZIONI: P1_OK ? leggiRealizzazioni(REALIZZAZIONI_TESTO) : [],
 

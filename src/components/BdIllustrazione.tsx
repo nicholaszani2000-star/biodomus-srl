@@ -1,30 +1,30 @@
-import villaDisegnoLargoAvif from '../assets/illustrazioni/bd-villa-dal-disegno-1200.avif'
-import villaDisegnoLargoWebp from '../assets/illustrazioni/bd-villa-dal-disegno-1200.webp'
-import villaDisegnoMobileAvif from '../assets/illustrazioni/bd-villa-dal-disegno-672.avif'
-import villaDisegnoMobileWebp from '../assets/illustrazioni/bd-villa-dal-disegno-672.webp'
-import villaTramontoLargoAvif from '../assets/illustrazioni/bd-villa-tramonto-1052.avif'
-import villaTramontoLargoWebp from '../assets/illustrazioni/bd-villa-tramonto-1052.webp'
-import villaTramontoMobileAvif from '../assets/illustrazioni/bd-villa-tramonto-640.avif'
-import villaTramontoMobileWebp from '../assets/illustrazioni/bd-villa-tramonto-640.webp'
+import casaGiardinoLargoAvif from '../assets/foto/bd-foto-casa-giardino-1170.avif'
+import casaGiardinoLargoWebp from '../assets/foto/bd-foto-casa-giardino-1170.webp'
+import casaGiardinoMobileAvif from '../assets/foto/bd-foto-casa-giardino-780.avif'
+import casaGiardinoMobileWebp from '../assets/foto/bd-foto-casa-giardino-780.webp'
+import villetteLargoAvif from '../assets/foto/bd-foto-villette-1170.avif'
+import villetteLargoWebp from '../assets/foto/bd-foto-villette-1170.webp'
+import villetteMobileAvif from '../assets/foto/bd-foto-villette-780.avif'
+import villetteMobileWebp from '../assets/foto/bd-foto-villette-780.webp'
 import { tt } from '../content/bd-testi.ts'
 import immagini from '../content/immagini.json'
 
-export type IdIllustrazione = 'villa-dal-disegno' | 'villa-tramonto'
+export type IdIllustrazione = 'foto-villette' | 'foto-casa-giardino'
 
 interface Misure {
   width: number
   height: number
 }
 
-// File generati da studio/immagini.mjs (ILLUSTRAZIONI_AI): ritaglio per il telefono e ritaglio largo, AVIF con ripiego WebP.
+// File generati da studio/immagini.mjs (FOTO_SFUMATE): ritaglio per il telefono e ritaglio largo, AVIF con ripiego WebP.
 const FILE: Record<IdIllustrazione, Record<'mobile' | 'largo', { avif: string; webp: string }>> = {
-  'villa-dal-disegno': {
-    mobile: { avif: villaDisegnoMobileAvif, webp: villaDisegnoMobileWebp },
-    largo: { avif: villaDisegnoLargoAvif, webp: villaDisegnoLargoWebp },
+  'foto-villette': {
+    mobile: { avif: villetteMobileAvif, webp: villetteMobileWebp },
+    largo: { avif: villetteLargoAvif, webp: villetteLargoWebp },
   },
-  'villa-tramonto': {
-    mobile: { avif: villaTramontoMobileAvif, webp: villaTramontoMobileWebp },
-    largo: { avif: villaTramontoLargoAvif, webp: villaTramontoLargoWebp },
+  'foto-casa-giardino': {
+    mobile: { avif: casaGiardinoMobileAvif, webp: casaGiardinoMobileWebp },
+    largo: { avif: casaGiardinoLargoAvif, webp: casaGiardinoLargoWebp },
   },
 }
 
@@ -37,15 +37,16 @@ interface Props {
 }
 
 /**
- * Illustrazione AI sfumata nella pagina (CLAUDE.md §2): niente cornice, i bordi si dissolvono nel fondo (maschera CSS),
- * con una parallasse leggera da bd-motion. Sempre con la dicitura «Illustrazione» visibile e un alt che lo dice:
- * non è una casa costruita né una realizzazione dell'impresa partner.
+ * Immagine sfumata nella pagina (CLAUDE.md §2, §5): niente cornice, i bordi si dissolvono nel fondo (maschera CSS),
+ * con una parallasse leggera da bd-motion. Oggi sono foto vere dell'archivio di Biodomus: la dicitura visibile e l'alt
+ * dicono «Foto», con il credito. Un'illustrazione avrebbe «Illustrazione». Nessuna foto dice chi ha costruito la casa.
  */
 export default function BdIllustrazione({ id, sfumatura, subito = false }: Props) {
   const voce = immagini.immagini.find((v) => v.id === id)
   const varianti = voce && 'varianti' in voce ? (voce.varianti as Record<'mobile' | 'largo', Misure>) : null
   if (!voce || !varianti) return null
   const file = FILE[id]
+  const dicitura = voce.tipo === 'foto' ? tt('immagini.foto') : tt('comuni.illustrazione')
 
   return (
     <figure className={`bd-illustrazione bd-illustrazione--${sfumatura} bd-illustrazione--${id}`} data-bd-illustrazione="">
@@ -66,7 +67,7 @@ export default function BdIllustrazione({ id, sfumatura, subito = false }: Props
           />
         </picture>
       </div>
-      <figcaption className="bd-illustrazione__nota">{tt('illustrazioni.dicitura')}</figcaption>
+      <figcaption className="bd-illustrazione__nota">{dicitura}</figcaption>
     </figure>
   )
 }

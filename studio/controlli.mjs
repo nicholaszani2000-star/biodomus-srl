@@ -266,6 +266,13 @@ const DATI_TS = leggi('src/content/dati.ts')
 // Dallo step 6 le autorizzazioni dei partner sono «const P1_OK = false» e i loro dati «P1_NOME: P1_OK ? '…' : null»
 const autorizzato = (chiave) => new RegExp(`\\b${chiave}\\s*[:=]\\s*true\\b`).test(DATI_TS)
 const nomeDato = (chiave) => (DATI_TS.match(new RegExp(`\\b${chiave}:\\s*(?:P\\d_OK\\s*\\?\\s*)?'([^']+)'`)) ?? [])[1]
+// Valore di un dato di §2 da dati.ts: solo dentro l'oggetto «dati» (non nei tipi dell'interfaccia), stringa su una riga
+// tra apici o virgolette (anche sulla riga dopo la chiave), oppure null. undefined se la chiave non c'è.
+const DATI_OGGETTO = DATI_TS.slice(Math.max(0, DATI_TS.indexOf('export const dati')))
+const valoreDato = (chiave) => {
+  const m = DATI_OGGETTO.match(new RegExp(`\\b${chiave}:\\s*(?:P\\d_OK\\s*\\?\\s*)?(?:null|(['"\`])((?:(?!\\1)[^\\n])*)\\1)\\s*[,:]`))
+  return m ? (m[2] ?? null) : undefined
+}
 
 // §2: il verde del positivo (#4F8F17) resta nel logo; il lime (#8DC21E) esce dal logo solo come colore dei dettagli
 // grafici delle sezioni scure, cioè come valore dei token --bd-dettaglio e --bd-tondino del tema scuro. Mai su testi né pulsanti.
@@ -629,12 +636,16 @@ controllo('fatti dell\'hero solo con i dati presenti; classe solo con P1_OK (§6
   return problemi.length ? { ok: false, nota: problemi.join('; ') } : { ok: true, nota: `${voci.length} fatti: ${voci.join(' · ')}` }
 })
 
-controllo('la sezione nell\'hero: SVG inline con quattro strati, titolo accessibile e dicitura «Illustrazione» (§5, §10.9)', () => {
+// §5: la parete ha i cinque strati della stratigrafia della parete perimetrale (scheda del 9 dicembre 2026), da fuori a dentro:
+// rasatura, isolante esterno, calcestruzzo armato, isolante interno, controparete. Lo stesso numero di pulsanti in «Com'è fatta la casa».
+const STRATI_PARETE = 5
+
+controllo('la sezione nell\'hero: SVG inline con cinque strati, titolo accessibile e dicitura «Illustrazione» (§5, §10.9)', () => {
   const svg = (HERO.match(/data-bd-parete=""[^>]*>\s*(<svg[\s\S]*?<\/svg>)/) ?? [])[1] ?? ''
   if (!svg) return { ok: false, nota: 'nell\'hero manca la parete (data-bd-parete con l\'SVG inline)' }
   const problemi = []
   const strati = (svg.match(/data-strato="/g) ?? []).length
-  if (strati !== 4) problemi.push(`${strati} strati invece di 4`)
+  if (strati !== STRATI_PARETE) problemi.push(`${strati} strati invece di ${STRATI_PARETE}`)
   const titolo = attributo((svg.match(/^<svg[^>]*>/) ?? [''])[0], 'aria-labelledby')
   if (!titolo || !new RegExp(`<title id="${titolo}">[^<]{20,}</title>`).test(svg)) problemi.push('titolo accessibile assente')
   if (!svg.includes('--bd-esplodi')) problemi.push('gli strati non dipendono da --bd-esplodi')
@@ -645,7 +656,7 @@ controllo('la sezione nell\'hero: SVG inline con quattro strati, titolo accessib
   if (!/Illustrazione/.test(didascalia)) problemi.push('didascalia senza «Illustrazione»')
   return problemi.length
     ? { ok: false, nota: problemi.join('; ') }
-    : { ok: true, nota: `4 strati, titolo #${titolo}; senza JavaScript composta con le quote, con JavaScript staccata e ricomposta scorrendo; «${didascalia}»` }
+    : { ok: true, nota: `${strati} strati, titolo #${titolo}; senza JavaScript composta con le quote, con JavaScript staccata e ricomposta scorrendo; «${didascalia}»` }
 })
 
 controllo('id unici nell\'HTML (ancore, etichette e retini SVG senza doppioni)', () => {
@@ -753,54 +764,86 @@ controllo('ancore delle CTA verso id esistenti, primarie solo verso #preventivo 
     : { ok: true, nota: `${cta.length} CTA: ancore verso ${[...new Set(interne.map((c) => c.href))].join(' e ')}, tutte esistenti; primarie solo verso #preventivo` }
 })
 
-// §2 (decisione del 23 novembre 2026): entrano solo due illustrazioni AI, sfumate, sempre dichiarate come illustrazioni.
-// Per ogni illustrazione scelta i file del kit da cui nasce (il riquadro 3 del percorso nasce dall'originale nuovo di Niko).
+// §2 (decisione del 9 dicembre 2026): le due fasce sfumate e i riquadri 3 e 5 del percorso sono foto vere dell'archivio di
+// Biodomus, pubblicabili per conferma di Niko, con la dicitura «Foto…» e un alt che comincia con «Foto:». Restano
+// illustrazioni AI solo i riquadri 1, 2 e 4 del percorso, sempre con «Illustrazione» visibile e un alt «Illustrazione:».
+// Per ogni illustrazione scelta i file del kit da cui nasce; ogni altro file del kit resta fuori dal sito.
 const ILLUSTRAZIONI_SCELTE = {
-  'villa-dal-disegno': ['villa-dal-disegno-672', 'villa-dal-disegno-panoramica-1200'],
-  'villa-tramonto': ['villa-tramonto-640', 'villa-tramonto-1052'],
   'percorso-1-progetto': ['percorso-1-progetto'],
   'percorso-2-fondazioni': ['percorso-2-fondazioni'],
-  'percorso-3-casseri': [],
   'percorso-4-impianti': ['percorso-4-impianti'],
-  'percorso-5-casa-finita': ['percorso-5-casa-finita'],
+}
+const FOTO_SCELTE = {
+  'foto-villette': 'villette-moderne.jpg',
+  'foto-casa-giardino': 'casa-con-piscina.jpg',
+  'percorso-3-casseri': 'cantiere-casseri.jpg',
+  'percorso-5-casa-finita': 'casa-con-piscina.jpg',
 }
 
-controllo('illustrazioni AI: solo quelle scelte, con «Illustrazione» visibile e alt che lo dice (§2, §10.9)', () => {
+controllo('foto e illustrazioni: solo quelle scelte, ognuna dichiarata per quello che è (§2, §10.9)', () => {
   const problemi = []
-  const voci = (MANIFESTO?.immagini ?? []).filter((v) => v.tipo === 'illustrazione-ai')
-  for (const v of voci) if (!ILLUSTRAZIONI_SCELTE[v.id]) problemi.push(`illustrazione non prevista dal brief: ${v.id}`)
+  const voci = MANIFESTO?.immagini ?? []
+  const tipoDi = new Map(voci.map((v) => [v.id, v.tipo]))
+  for (const v of voci.filter((v) => v.tipo === 'illustrazione-ai')) if (!ILLUSTRAZIONI_SCELTE[v.id]) problemi.push(`illustrazione non prevista dal brief: ${v.id}`)
+  for (const v of voci.filter((v) => v.tipo === 'foto')) {
+    if (!FOTO_SCELTE[v.id]) problemi.push(`foto non prevista dal brief: ${v.id}`)
+    if (!esiste(`studio/originali/foto-biodomus/${FOTO_SCELTE[v.id] ?? '§'}`)) problemi.push(`la foto ${v.id} non ha il suo originale in studio/originali/foto-biodomus/`)
+    if (!v.alt?.startsWith('Foto: ')) problemi.push(`alt della foto ${v.id} che non comincia con «Foto:»`)
+    if (!v.credito || !v.autorizzazione) problemi.push(`la foto ${v.id} non ha credito e autorizzazione nel manifesto`)
+  }
+  for (const id of Object.keys(FOTO_SCELTE)) if (tipoDi.get(id) !== 'foto') problemi.push(`${id} non è una foto nel manifesto`)
   // Nel sito nessun altro file del kit (per nome o per impronta) e mai il riquadro 3 del kit: ha i muri in laterizio
   const kit = fileSotto('studio/originali/biodomus-asset/illustrazioni')
   const basiScelte = Object.values(ILLUSTRAZIONI_SCELTE).flat()
   const scelte = new Set(kit.filter((f) => basiScelte.some((b) => f.includes(`/${b}.`)) && /\.(avif|webp)$/.test(f)).map(impronta))
   const vietate = new Set(kit.map(impronta).filter((i) => !scelte.has(i)))
   const sito = [...fileSotto('src'), ...fileSotto('public'), ...(esiste('dist') ? fileSotto('dist') : [])]
-  const fuori = sito.filter((f) => /percorso-3-struttura/i.test(f) || vietate.has(impronta(f)))
+  const fuori = sito.filter((f) => /percorso-3-struttura|villa-dal-disegno|villa-tramonto/i.test(f) || vietate.has(impronta(f)))
   if (fuori.length) problemi.push(`illustrazioni del kit non scelte nel sito: ${fuori.join(', ')}`)
-  // In pagina: dentro una figure con la dicitura visibile; ogni immagine con un alt che comincia con «Illustrazione»
+  // In pagina: tre gruppi (le due fasce e il percorso). Ogni immagine con un alt «Foto:» o «Illustrazione:» come il suo tipo.
   const figure = HTML.match(/<figure[^>]*data-bd-illustrazione[\s\S]*?<\/figure>/g) ?? []
-  if (figure.length !== 3) problemi.push(`${figure.length} gruppi di illustrazioni in pagina invece di 3 (due ville e il percorso)`)
-  for (const f of figure) {
-    for (const img of f.match(/<img[^>]*>/g) ?? []) {
-      const alt = attributo(img, 'alt') ?? ''
-      if (!alt.startsWith('Illustrazione')) problemi.push(`alt che non dice «Illustrazione»: ${alt.slice(0, 40)}`)
-    }
-    if (!/<figcaption[^>]*>Illustrazion[ei]\b/.test(f)) problemi.push('manca la dicitura «Illustrazione» visibile')
+  if (figure.length !== 3) problemi.push(`${figure.length} gruppi di immagini in pagina invece di 3 (due fasce e il percorso)`)
+  for (const img of figure.flatMap((f) => f.match(/<img[^>]*>/g) ?? [])) {
+    const alt = attributo(img, 'alt') ?? ''
+    const voce = voci.find((v) => (attributo(img, 'src') ?? '').includes(`/${v.file.split('/').pop()}-`))
+    const atteso = voce?.tipo === 'foto' ? 'Foto: ' : 'Illustrazione: '
+    if (!voce) problemi.push(`immagine fuori dal manifesto: ${attributo(img, 'src')}`)
+    else if (!alt.startsWith(atteso)) problemi.push(`alt di ${voce.id} che non comincia con «${atteso.trim()}»`)
   }
-  // Il percorso: in «Come funziona», cinque riquadri, il terzo con i casseri isolanti
+  // Le due fasce: la dicitura visibile dice cos'è l'immagine (foto con il credito, illustrazione con «Illustrazione»)
+  const fasce = figure.filter((f) => /bd-illustrazione--/.test(f))
+  const creditoFoto = risolviTesto(TESTI.immagini.foto)
+  for (const f of fasce) {
+    const id = (f.match(/bd-illustrazione--(foto-[a-z-]+|percorso-[a-z0-9-]+)/) ?? [])[1]
+    const dicitura = testoVisibile((f.match(/<figcaption[\s\S]*?<\/figcaption>/) ?? [''])[0])
+    const attesa = tipoDi.get(id) === 'foto' ? creditoFoto : TESTI.comuni.illustrazione
+    if (dicitura !== attesa) problemi.push(`fascia ${id ?? '?'}: dicitura «${dicitura}» invece di «${attesa}»`)
+  }
+  // Il percorso: in «Come funziona», cinque riquadri, il terzo con i casseri isolanti; sotto ogni fase «Foto» o «Illustrazione»
   const percorso = (sezioneHtml('come-funziona').match(/<figure[^>]*bd-percorso__figura[\s\S]*?<\/figure>/) ?? [''])[0]
-  const riquadri = percorso.match(/<img[^>]*>/g) ?? []
-  if (riquadri.length !== 5) problemi.push(`il percorso in «Come funziona» ha ${riquadri.length} riquadri invece di 5`)
-  else if (!/bd-percorso-3-casseri-/.test(riquadri[2])) problemi.push('il riquadro 3 del percorso non è quello con i casseri isolanti')
-  // Posizioni: la villa dal disegno in fondo all'hero, la villa al tramonto subito prima del modulo; mai tra realizzazioni o partner
-  if (!/bd-illustrazione--villa-dal-disegno/.test(HERO)) problemi.push('«villa dal disegno» non è in fondo all\'hero')
-  const tramonto = HTML.indexOf('bd-illustrazione--villa-tramonto')
-  const dopo = tramonto < 0 ? null : (HTML.slice(tramonto).match(/<section id="([^"]+)"/) ?? [])[1]
-  if (dopo !== 'preventivo') problemi.push('«villa al tramonto» non è subito prima del modulo')
-  for (const id of ['realizzazioni', 'partner']) if (/bd-illustrazione/.test(sezioneHtml(id))) problemi.push(`illustrazione dentro #${id}`)
+  const fasi = percorso.match(/<li class="bd-percorso__fase"[\s\S]*?<\/li>/g) ?? []
+  if (fasi.length !== 5) problemi.push(`il percorso in «Come funziona» ha ${fasi.length} riquadri invece di 5`)
+  else if (!/bd-percorso-3-casseri-/.test(fasi[2])) problemi.push('il riquadro 3 del percorso non è quello con i casseri isolanti')
+  fasi.forEach((li, i) => {
+    const foto = /alt="Foto: /.test(li)
+    const tag = testoVisibile((li.match(/<span class="bd-percorso__tipo"[^>]*>[\s\S]*?<\/span>/) ?? [''])[0])
+    const atteso = foto ? TESTI.immagini.tagFoto : TESTI.comuni.illustrazione
+    if (tag !== atteso) problemi.push(`riquadro ${i + 1}: sotto la fase «${tag}» invece di «${atteso}»`)
+  })
+  const nota = testoVisibile((percorso.match(/<figcaption[\s\S]*?<\/figcaption>/) ?? [''])[0])
+  if (nota !== risolviTesto(TESTI.comeFunziona.percorso.nota)) problemi.push('la nota del percorso non è quella di testi.json')
+  // Posizioni: le villette in fondo all'hero, la casa con il giardino subito prima del modulo; mai tra realizzazioni o partner
+  if (!/bd-illustrazione--foto-villette/.test(HERO)) problemi.push('la foto delle villette non è in fondo all\'hero')
+  const giardino = HTML.indexOf('bd-illustrazione--foto-casa-giardino')
+  const dopo = giardino < 0 ? null : (HTML.slice(giardino).match(/<section id="([^"]+)"/) ?? [])[1]
+  if (dopo !== 'preventivo') problemi.push('la foto della casa con il giardino non è subito prima del modulo')
+  for (const id of ['realizzazioni', 'partner']) if (/bd-illustrazione/.test(sezioneHtml(id))) problemi.push(`immagine sfumata dentro #${id}`)
   return problemi.length
     ? { ok: false, nota: problemi.join('; ') }
-    : { ok: true, nota: 'villa dal disegno in fondo all\'hero, villa al tramonto prima del modulo, percorso del cantiere (riquadro 3 con i casseri isolanti) in «Come funziona»; tutte dichiarate; nessun altro file del kit' }
+    : {
+        ok: true,
+        nota: `villette in fondo all'hero e casa con il giardino prima del modulo, con «${creditoFoto}»; percorso con foto nei riquadri 3 (casseri isolanti) e 5, illustrazioni nell'1, 2 e 4, ognuno con la sua dicitura; nessun altro file del kit`,
+      }
 })
 
 controllo('ingressi senza visibility hidden: tutto raggiungibile con il tasto Tab (§5, §9)', () => {
@@ -817,13 +860,6 @@ controllo('ingressi senza visibility hidden: tutto raggiungibile con il tasto Ta
 const COME_FUNZIONA = sezioneHtml('come-funziona')
 const RUOLO = sezioneHtml('ruolo')
 const SISTEMA = sezioneHtml('sistema')
-// Valore di un dato di §2 da dati.ts: solo dentro l'oggetto «dati» (non nei tipi dell'interfaccia), stringa su una riga
-// tra apici o virgolette (anche sulla riga dopo la chiave), oppure null. undefined se la chiave non c'è.
-const DATI_OGGETTO = DATI_TS.slice(Math.max(0, DATI_TS.indexOf('export const dati')))
-const valoreDato = (chiave) => {
-  const m = DATI_OGGETTO.match(new RegExp(`\\b${chiave}:\\s*(?:P\\d_OK\\s*\\?\\s*)?(?:null|(['"\`])((?:(?!\\1)[^\\n])*)\\1)\\s*[,:]`))
-  return m ? (m[2] ?? null) : undefined
-}
 
 controllo('«Come funziona»: sezione vera, bersaglio della CTA secondaria, 4 passaggi, tempi e CTA (§6.4, §8)', () => {
   if (!COME_FUNZIONA) return { ok: false, nota: 'manca <section id="come-funziona">' }
@@ -875,20 +911,21 @@ controllo('«Un solo referente»: tre colonne con elenchi veri, costo solo con C
       }
 })
 
-controllo('«Com\'è fatta la casa»: parete chiara e 4 pulsanti degli strati con aria-expanded, aria-controls e nome (§6.6)', () => {
+controllo('«Com\'è fatta la casa»: parete chiara e 5 pulsanti degli strati con aria-expanded, aria-controls e nome (§6.6)', () => {
   if (!SISTEMA) return { ok: false, nota: 'manca <section id="sistema">' }
   const problemi = []
   const svg = (SISTEMA.match(/data-bd-parete=""[^>]*>\s*(<svg[\s\S]*?<\/svg>)/) ?? [])[1] ?? ''
   if (!svg) problemi.push('manca la parete (data-bd-parete con l\'SVG inline)')
   else {
     if (!/<svg[^>]*class="bdss"/.test(svg)) problemi.push('la parete non usa il prefisso bdss')
-    if ((svg.match(/data-strato="/g) ?? []).length !== 4) problemi.push('la parete non ha 4 strati')
+    if ((svg.match(/data-strato="/g) ?? []).length !== STRATI_PARETE) problemi.push(`la parete non ha ${STRATI_PARETE} strati`)
     if (/<button/.test(svg)) problemi.push('pulsanti dentro l\'SVG (role="img")')
   }
+  if (TESTI.sistema.strati.length !== STRATI_PARETE) problemi.push(`${TESTI.sistema.strati.length} strati in testi.json invece di ${STRATI_PARETE}`)
   if (/class="[^"]*\bbd-tema-scuro\b/.test((SISTEMA.match(/^<section[^>]*>/) ?? [''])[0])) problemi.push('la sezione è scura: la parete grande qui è nella versione chiara')
   if (!testoVisibile(SISTEMA).includes(TESTI.sistema.nota)) problemi.push(`manca la nota «${TESTI.sistema.nota}»`)
   const pulsanti = SISTEMA.match(/<button\b[^>]*>[\s\S]*?<\/button>/g) ?? []
-  if (pulsanti.length !== 4) problemi.push(`${pulsanti.length} pulsanti invece di 4`)
+  if (pulsanti.length !== STRATI_PARETE) problemi.push(`${pulsanti.length} pulsanti invece di ${STRATI_PARETE}`)
   pulsanti.forEach((tag, i) => {
     const apertura = (tag.match(/^<button[^>]*>/) ?? [''])[0]
     const nome = (attributo(apertura, 'aria-label') ?? testoVisibile(tag)).trim()
@@ -898,9 +935,14 @@ controllo('«Com\'è fatta la casa»: parete chiara e 4 pulsanti degli strati co
     if (!nome || !nome.includes(TESTI.sistema.strati[i]?.titolo ?? '§')) problemi.push(`pulsante ${i + 1} senza il nome dello strato`)
     if (attributo(apertura, 'type') !== 'button') problemi.push(`pulsante ${i + 1} senza type="button"`)
   })
-  // Senza JavaScript tutti i riquadri sono aperti: le frasi di §8 sono nell'HTML
-  const frasi = TESTI.sistema.strati.filter((s) => !testoVisibile(SISTEMA).includes(s.testo))
+  // Senza JavaScript tutti i riquadri sono aperti: le frasi di §8, con gli spessori di §2, sono nell'HTML
+  const frasi = TESTI.sistema.strati.filter((s) => !testoVisibile(SISTEMA).includes(risolviTesto(s.testo) ?? '§'))
   if (frasi.length) problemi.push(`frasi degli strati mancanti nell'HTML: ${frasi.map((s) => s.titolo).join(', ')}`)
+  // Spessori solo come li scrive la stratigrafia (§2, §3.14): l'isolante interno e l'intercapedine non hanno una misura scritta
+  const cm = testoVisibile(SISTEMA).match(/\d+(?:,\d+)? cm/g) ?? []
+  const ammessi = new Set(['SP_RASATURA', 'SP_ISOLANTE_ESTERNO', 'SP_CALCESTRUZZO', 'SP_STRUTTURA', 'SP_LASTRA'].map(valoreDato))
+  const estranei = cm.filter((c) => !ammessi.has(c))
+  if (estranei.length) problemi.push(`spessori che non sono in §2: ${[...new Set(estranei)].join(', ')}`)
   const cta = ctaIn(SISTEMA)
   if (cta.length !== 1 || !cta[0].primaria || cta[0].href !== '#preventivo') problemi.push('serve una CTA primaria verso #preventivo')
   else if (SISTEMA.indexOf('bd-cta--primaria') < SISTEMA.lastIndexOf('bd-strati__riquadro')) problemi.push('la CTA non sta dopo i riquadri')
@@ -910,7 +952,7 @@ controllo('«Com\'è fatta la casa»: parete chiara e 4 pulsanti degli strati co
   if (valoreDato('GARANZIA') === null && /garanzi/i.test(testo)) problemi.push('garanzia citata con GARANZIA vuota')
   return problemi.length
     ? { ok: false, nota: problemi.join('; ') }
-    : { ok: true, nota: '4 <button type="button"> fuori dall\'SVG, con aria-expanded, aria-controls verso il loro riquadro e il nome dello strato; frasi tutte nell\'HTML (aperte senza JavaScript); parete bdss chiara con la nota; CTA dopo i riquadri; nessun fatto senza dato' }
+    : { ok: true, nota: `${pulsanti.length} <button type="button"> fuori dall'SVG, con aria-expanded, aria-controls verso il loro riquadro e il nome dello strato; frasi tutte nell'HTML (aperte senza JavaScript), spessori solo da §2 (${[...new Set(cm)].join(', ')}); parete bdss chiara con la nota; CTA dopo i riquadri; nessun fatto senza dato` }
 })
 
 controllo('RAPPORTO_PARTNER non confermato: in «Com\'è fatta la casa» nessun nome del produttore del sistema (§2)', () => {

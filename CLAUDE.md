@@ -105,6 +105,12 @@ Offerta e dati tecnici (solo come li scrivono i partner)
 - TEMPI: circa 8 mesi dal rilascio del permesso di costruire
 - GARANZIA: (vuoto: non citare garanzie)
 - CLASSE: A4
+- Spessori della parete perimetrale, come li scrive la stratigrafia arrivata il 9 dicembre 2026 (l'isolante interno e l'intercapedine d'aria nella scheda non hanno una misura scritta: in pagina nessun numero per loro):
+  - SP_RASATURA (rasatura con rete e finitura ai silicati): 1 cm
+  - SP_ISOLANTE_ESTERNO (polistirene espanso esterno): 7,3 cm
+  - SP_CALCESTRUZZO (calcestruzzo armato): 16,5 cm
+  - SP_STRUTTURA (struttura della controparete, con pannello in fibra di vetro): 5 cm
+  - SP_LASTRA (ciascuna delle due lastre in gesso della controparete): 1,25 cm
 - BUDGET_MIN: 250.000 €
 - REALIZZAZIONI (una per riga: nome · comune · m² · anno · classe):
 Villa Smeraldo · – · 282 · 2025 · A4
@@ -126,7 +132,8 @@ Servizi (si usano allo step 8)
 Regole condizionali
 - Partner con autorizzazione «no»: niente nome, logo, foto né realizzazioni di quell'azienda. Al loro posto «un'impresa partner» e le illustrazioni di §5.
 - Logo fornito (kit in studio/originali/biodomus-asset/): sul sito solo le versioni senza payoff, perché «COSTRUZIONI • CASE SU MISURA» direbbe che Biodomus costruisce (§10.2). Il lime del logo (#8DC21E) esce dal logo solo nelle sezioni scure, come colore dei dettagli grafici (§5): mai su testi né pulsanti. Il verde della versione positiva (#4F8F17) resta solo nel logo.
-- Illustrazioni generate con l'AI (studio/originali/biodomus-asset/illustrazioni/): dal 23 novembre 2026 ne entrano due, sfumate nella pagina con BdIllustrazione: «villa dal disegno» in fondo all'hero, dove la pagina passa dallo scuro al chiaro, e «villa al tramonto» subito prima del modulo. Dal 25 novembre 2026 anche il percorso del cantiere in «Come funziona» (BdPercorso): i riquadri 1, 2, 4 e 5 del kit e un riquadro 3 nuovo con le pareti in casseri isolanti (originali/biodomus-percorso-3-casseri-originale.png). Sempre con la dicitura «Illustrazione» o «Illustrazioni» visibile e un alt che comincia con «Illustrazione:», mai presentate come case costruite né vicino al nome o alle realizzazioni dell'impresa partner. Le altre restano fuori; il riquadro 3 del kit (muri in laterizio) mai, perché non è il sistema di SISTEMA.
+- Foto e illustrazioni (decisione del 9 dicembre 2026): le due fasce sfumate nella pagina con BdIllustrazione sono foto vere dell'archivio di Biodomus (studio/originali/foto-biodomus/), pubblicabili per conferma di Niko: le villette in fondo all'hero, dove la pagina passa dallo scuro al chiaro, e la casa con il giardino subito prima del modulo. Nel percorso del cantiere in «Come funziona» (BdPercorso) sono foto il riquadro 3 (il cantiere con le pareti in casseri isolanti) e il 5 (la casa finita); l'1, il 2 e il 4 restano illustrazioni AI del kit (studio/originali/biodomus-asset/illustrazioni/). Ogni foto ha la dicitura visibile («Foto dall'archivio di {BRAND}» sotto le fasce, «Foto» sotto la fase) e un alt che comincia con «Foto:», e non dice chi ha costruito la casa finché P1_OK è «no». Ogni illustrazione ha «Illustrazione» visibile e un alt che comincia con «Illustrazione:», mai presentata come casa costruita né vicino al nome o alle realizzazioni dell'impresa partner. Le illustrazioni «villa dal disegno» e «villa al tramonto» e gli altri file del kit restano fuori; il riquadro 3 del kit (muri in laterizio) mai, perché non è il sistema di SISTEMA.
+- Spessori (SP_…): solo come li scrive la stratigrafia. Le frasi degli strati e la FAQ 8 li usano: se uno manca il build si ferma, meglio un errore che una misura inventata.
 - Un solo partner autorizzato, o nessuno: niente plurali sbagliati. «Le aziende partner» diventa «l'impresa partner» se ne resta una.
 - Oggi l'impresa di costruzioni partner è una sola (P1; P2 produce il sistema costruttivo, non costruisce): tutti i testi dicono «l'impresa partner» o «l'impresa adatta», al singolare, mai «le imprese partner» né «imprese selezionate». Il plurale torna solo con almeno due imprese di costruzioni partner autorizzate.
 - RAPPORTO_PARTNER diverso da «sì, confermato per iscritto»: non scrivere che l'impresa usa il sistema di P2. Descrivi solo SISTEMA, che è la descrizione comune ai due siti.
@@ -171,7 +178,7 @@ File da creare, uno per riga:
 - src/lib/bd-traccia.ts — carica il Pixel solo con consenso, con fbq('set', 'autoConfig', false, id) prima di init. track('Lead', {}, {eventID}) dopo l'invio del modulo; track('Contact') al clic su un link tel: o wa.me, senza dati personali. Senza consenso non fa nulla.
 - src/lib/bd-angolo.ts — legge ?a= e data-angolo.
 - src/lib/bd-utm.ts — legge utm_* dall'indirizzo al momento dell'invio, senza salvare nulla nel browser; fbclid solo con il consenso di marketing.
-- src/components/ — BdHeader, BdFooter, BdCta, BdBarraMobile, BdSezione, BdQuota (linea di quota), BdWordmark, BdBannerCookie, BdParete (la sezione in prospettiva, SVG inline con prefisso per istanza), BdIllustrazione (illustrazioni AI sfumate di §2), BdPercorso (il percorso del cantiere in «Come funziona»).
+- src/components/ — BdHeader, BdFooter, BdCta, BdBarraMobile, BdSezione, BdQuota (linea di quota), BdWordmark, BdBannerCookie, BdParete (la sezione in prospettiva, SVG inline con prefisso per istanza), BdIllustrazione (le foto sfumate di §2), BdPercorso (il percorso del cantiere in «Come funziona»).
 - src/sections/ — BdHero, BdPerChi, BdComeFunziona, BdRuolo, BdSistema, BdRealizzazioni, BdPartner, BdModulo, BdFaq, BdChiusura.
 - netlify/functions/bd-lead.mts — risponde a POST /api/lead (export const config = { path: "/api/lead" }). Accetta JSON e form-urlencoded. Validazione, honeypot, tempo minimo di compilazione 3 secondi, corpo massimo 10 kB. Quattro passaggi, che partono insieme e non si bloccano a vicenda: 1) email a EMAIL_LEAD con Brevo; 2) email di conferma al cliente; 3) riga su Supabase via REST con la chiave segreta, solo nell'header apikey (le chiavi sb_secret_… non sono JWT: in Authorization vengono rifiutate); 4) evento Lead all'API Conversioni solo se il cliente ha accettato i cookie di marketing. Un passaggio che fallisce va nei log. Se falliscono sia l'email sia Supabase risponde 502 e la pagina mostra l'email pubblica come ripiego. Risposta JSON {ok, id}; se la richiesta non chiede JSON (invio senza JavaScript) risponde 303 verso /grazie.html. Con BD_MOCK=1 non chiama servizi esterni e scrive il contatto in studio/report/lead-mock.jsonl.
 - netlify/functions/bd-keepalive.mts — schedule "@daily": una lettura sulla tabella dei contatti, così il progetto Supabase Free non va in pausa.
@@ -190,7 +197,7 @@ Requisiti verificati e insidie:
 
 ## §5 Design system
 
-Atmosfera: «dal disegno alla casa». I materiali di una casa moderna: intonaco grigio, cemento, serramenti antracite, legno di rovere. Ordine da tavola tecnica, calore da casa finita. Molto spazio, poche cose per schermata. Niente colori accesi, niente gradienti decorativi: grigi caldi, un antracite deciso e il legno solo come dettaglio. L'unica sfumatura è quella delle illustrazioni di §2 nel fondo. L'unico colore acceso è il lime del logo, solo nei dettagli delle sezioni scure.
+Atmosfera: «dal disegno alla casa». I materiali di una casa moderna: intonaco grigio, cemento, serramenti antracite, legno di rovere. Ordine da tavola tecnica, calore da casa finita. Molto spazio, poche cose per schermata. Niente colori accesi, niente gradienti decorativi: grigi caldi, un antracite deciso e il legno solo come dettaglio. L'unica sfumatura è quella delle foto e delle illustrazioni di §2 nel fondo. L'unico colore acceso è il lime del logo, solo nei dettagli delle sezioni scure.
 
 STILE scelto: Misto (primo schermo scuro come il logo, resto chiaro). Con «Cemento» tutta la pagina usa la palette chiara, con «Grafite» quella scura. Con «Misto» l'hero, e l'header finché sta sopra l'hero, usano la palette scura; tutto il resto usa la chiara. I token scuri valgono dentro un contenitore con la classe .bd-tema-scuro: basta mettere la classe sulla sezione.
 
@@ -212,9 +219,9 @@ CTA: primaria a pillola, piena di accento, altezza 56 px, testo 600, freccia che
 
 Movimento: GSAP con ScrollTrigger e Lenis (duration 1.1, syncTouch false, sincronizzato con gsap.ticker). Ingressi: y da 24 a 0 con opacity da 0 a 1, 0,7 s, ease «power3.out», stagger 0,08. Non autoAlpha: visibility hidden toglie dal tasto Tab e dalla ricerca nella pagina le sezioni non ancora entrate (il modulo diventerebbe irraggiungibile da tastiera). Titoli h1 e h2 rivelati per righe con SplitText solo da 1024 px in su. Nessuna animazione blocca la lettura per più di 0,8 s. Effetti 3D: la sezione in prospettiva e, da 1024 px con puntatore fine, le card di BdPerChi che si inclinano di qualche grado seguendo il puntatore (perspective CSS e GSAP, massimo 6°). Niente WebGL. Con riduzione del movimento niente inclinazione e la sezione già composta.
 
-Dettaglio firma, «la sezione»: un disegno al tratto in SVG della parete in prospettiva cavaliera. I quattro strati (isolante esterno, calcestruzzo con armatura, isolante interno, intonaco) sono blocchi staccati, con i retini da tavola tecnica sulle facce in sezione e le linee di quota. Mentre scorri gli strati si avvicinano fino a ricomporre la parete e le quote si disegnano. Grande nell'hero, nella versione scura: linee chiare, tondini e quote in lime con un alone leggero. Grande anche in BdSistema, nella versione chiara. In piccolo, come linea di quota numerata (BdQuota), separa le sezioni. Sullo sfondo una griglia da tavolo tecnico: linee di 1 px in --bd-linea al 60% di opacità, ogni 32 px.
+Dettaglio firma, «la sezione»: un disegno al tratto in SVG della parete in prospettiva cavaliera. I cinque strati della stratigrafia di §2 (rasatura esterna, isolante esterno, calcestruzzo con armatura, isolante interno, controparete con intercapedine, struttura e due lastre in gesso), in proporzione agli spessori (rasatura e lastre un po' ingrossate, per vedersi), sono blocchi staccati, con i retini da tavola tecnica sulle facce in sezione e le linee di quota. Mentre scorri gli strati si avvicinano fino a ricomporre la parete e le quote si disegnano. Grande nell'hero, nella versione scura: linee chiare, tondini e quote in lime con un alone leggero. Grande anche in BdSistema, nella versione chiara. In piccolo, come linea di quota numerata (BdQuota), separa le sezioni. Sullo sfondo una griglia da tavolo tecnico: linee di 1 px in --bd-linea al 60% di opacità, ogni 32 px.
 
-Immagini: foto reali di case finite e cantieri, solo da fonti autorizzate (§2), con il credito. Se mancano: illustrazioni al tratto in SVG (sezione, pianta, assonometria) etichettate «Illustrazione». Mai foto di stock né render generati presentati come case costruite. Le due illustrazioni AI di §2 non hanno cornice: si dissolvono nel fondo (maschera CSS in alto e in basso, da 768 px anche ai lati), con un ritaglio per il telefono e uno largo in AVIF e WebP, e scorrono con una parallasse leggera; senza JavaScript e con la riduzione del movimento sono ferme. Il percorso del cantiere è una striscia di cinque riquadri verticali 2:3, stessa misura per tutti: su mobile si scorre di lato con i bordi sfumati, da 1024 px cinque colonne; il fondo di ogni riquadro si dissolve nella pagina.
+Immagini: foto reali di case finite e cantieri, solo da fonti autorizzate (§2), con il credito. Se mancano: illustrazioni al tratto in SVG (sezione, pianta, assonometria) etichettate «Illustrazione». Mai foto di stock né render generati presentati come case costruite. Le due foto sfumate di §2 non hanno cornice: si dissolvono nel fondo (maschera CSS in alto e in basso, da 768 px anche ai lati), con un ritaglio per il telefono e uno largo in AVIF e WebP, e scorrono con una parallasse leggera; senza JavaScript e con la riduzione del movimento sono ferme. Il percorso del cantiere è una striscia di cinque riquadri verticali 2:3, stessa misura per tutti: su mobile si scorre di lato con i bordi sfumati, da 1024 px cinque colonne; il fondo di ogni riquadro si dissolve nella pagina.
 
 Riduzione del movimento: niente Lenis, pin né SplitText; la sezione appare già composta; dissolvenze al massimo di 200 ms.
 
@@ -224,14 +231,14 @@ Componenti: per effetti di testo e microinterazioni guarda React Bits (BlurText,
 
 Sezioni in ordine, ognuna con il suo scopo:
 1. BdHeader — wordmark o logo, link «Come funziona», CTA «Richiedi un preventivo» secondaria (con bordo). Scopo: CTA sempre a un tocco, senza fare concorrenza alla primaria della sezione. Con STILE «Misto», sopra l'hero l'header è scuro con il logo negativo; quando l'hero esce dallo schermo diventa chiaro con il logo positivo (IntersectionObserver, transizione di 200 ms, nessuno spostamento del layout).
-2. BdHero — occhiello con ZONA, titolo e sottotitolo per angolo (§7), CTA primaria e secondaria, tre fatti brevi (TEMPI, CLASSE, SISTEMA_BREVE, solo quelli presenti), la sezione animata e, in fondo, l'illustrazione «villa dal disegno» che porta dallo scuro al chiaro. Con STILE «Misto» ha il tema scuro. Scopo: in 5 secondi chi sei, per chi, cosa fare.
+2. BdHero — occhiello con ZONA, titolo e sottotitolo per angolo (§7), CTA primaria e secondaria, tre fatti brevi (TEMPI, CLASSE, SISTEMA_BREVE, solo quelli presenti), la sezione animata e, in fondo, la foto delle villette che porta dallo scuro al chiaro. Con STILE «Misto» ha il tema scuro. Scopo: in 5 secondi chi sei, per chi, cosa fare.
 3. BdPerChi — tre card: «Vuoi costruire casa», «Hai già il terreno», «Vuoi investire». Ogni card porta al modulo con il profilo già scelto. Scopo: riconoscersi e fare il primo clic.
-4. BdComeFunziona — 4 passaggi con linea di quota animata e, sotto, il percorso del cantiere: cinque illustrazioni dal progetto alla casa finita. Scopo: togliere la paura di un processo lungo.
+4. BdComeFunziona — 4 passaggi con linea di quota animata e, sotto, il percorso del cantiere: cinque riquadri dal progetto alla casa finita, tre illustrazioni e due foto. Scopo: togliere la paura di un processo lungo.
 5. BdRuolo — chi fa cosa: Biodomus, l'impresa, il cliente; quanto costa il servizio. Scopo: fiducia verso un intermediario.
 6. BdSistema — la sezione grande, ogni strato si apre al tocco con una frase. Scopo: qualità tangibile senza gergo.
 7. BdRealizzazioni — solo con P1_OK «sì» e REALIZZAZIONI piena: card con foto, nome, comune, m², anno, classe e «Realizzata da P1_NOME». Scopo: prova concreta.
 8. BdPartner — partner autorizzati: logo, nome, una riga, link al sito (rel="noopener"). Scopo: credibilità.
-9. BdModulo (#preventivo) — modulo in 3 passaggi (§8), subito dopo l'illustrazione «villa al tramonto». Scopo: la conversione.
+9. BdModulo (#preventivo) — modulo in 3 passaggi (§8), subito dopo la foto della casa con il giardino. Scopo: la conversione.
 10. BdFaq — 8 domande. Scopo: rispondere alle obiezioni prima della chiamata.
 11. BdChiusura — CTA finale con TEMPO_RISPOSTA; sotto, i canali secondari «Chiama» e «Scrivi su WhatsApp» (regole condizionali di §2).
 12. BdFooter — contatti (telefono e WhatsApp, email pubblica, PEC), dati legali completi, privacy, cookie, «Gestisci cookie», nota sul ruolo.
@@ -262,6 +269,7 @@ Hero
 - CTA primaria: «Richiedi un preventivo» · secondaria: «Come funziona»
 - Sotto la CTA: «Ti risponde {REFERENTE}, {TEMPO_RISPOSTA}.»
 - Fatti: «Consegna: {TEMPI}» · «Classe energetica {CLASSE} nelle ultime realizzazioni» (solo con P1_OK «sì») · «{SISTEMA_BREVE}»
+- Dicitura delle foto sfumate (in fondo all'hero e prima del modulo): «Foto dall'archivio di {BRAND}»
 
 Per chi è
 - H2: «Per chi è {BRAND}»
@@ -275,7 +283,7 @@ Come funziona
 2. «Progetto e preventivo» — «L'impresa partner prepara progetto e preventivo dettagliato. Puoi anche partire dal progetto del tuo tecnico. {REFERENTE} li rivede con te, voce per voce.»
 3. «Contratto e permessi» — «Firmi il contratto con l'impresa. Si avviano le pratiche per il permesso di costruire.»
 4. «Cantiere e chiavi» — «{REFERENTE} resta il tuo riferimento durante il cantiere, fino alla consegna. Tempi indicativi: {TEMPI}.»
-- Percorso del cantiere: titolo «Il cantiere, fase per fase» · fasi «Progetto» · «Fondazioni» · «Pareti in casseri isolanti» · «Impianti» · «Casa finita» · nota «Illustrazioni: le fasi di un cantiere tipo, non foto di case costruite.»
+- Percorso del cantiere: titolo «Il cantiere, fase per fase» · fasi «Progetto» · «Fondazioni» · «Pareti in casseri isolanti» · «Impianti» · «Casa finita» · sotto ogni fase «Foto» o «Illustrazione» · nota «Foto dall'archivio di {BRAND} per le pareti in casseri isolanti e la casa finita; illustrazioni di un cantiere tipo per le altre fasi.»
 - CTA: «Richiedi un preventivo»
 
 Un solo referente
@@ -289,9 +297,9 @@ Un solo referente
 Sistema
 - H2: «Com'è fatta la casa, dentro le pareti»
 - Testo: «{SISTEMA}. Struttura e isolamento nascono insieme.»
-- Strati: «Strato isolante esterno» — «Il cassero isolante resta nella parete e fa da isolamento.» · «Calcestruzzo armato» — «La struttura che porta la casa, con l'armatura in acciaio dentro il getto.» · «Strato isolante interno» — «Chiude l'isolamento verso l'interno.» · «Intonaco e finiture» — «Quello che vedi e tocchi ogni giorno.»
+- Strati, da fuori a dentro: «Rasatura e finitura esterna» — «Rasatura con rete e finitura ai silicati, {SP_RASATURA}: è la facciata che vedi da fuori.» · «Strato isolante esterno» — «Polistirene espanso, {SP_ISOLANTE_ESTERNO}: il cassero resta nella parete e fa da isolamento.» · «Calcestruzzo armato» — «{SP_CALCESTRUZZO} di getto con l'armatura in acciaio: la struttura che porta la casa.» · «Strato isolante interno» — «Polistirene espanso: l'altra faccia del cassero chiude l'isolamento verso l'interno.» · «Controparete interna» — «Un'intercapedine d'aria, una struttura da {SP_STRUTTURA} con pannello in fibra di vetro e due lastre in gesso da {SP_LASTRA}: la parete che vedi e tocchi in casa.»
 - Fatti, solo se presenti: «Classe energetica {CLASSE} nelle ultime realizzazioni di {P1_NOME}» (con P1_OK «sì») · «{GARANZIA}»
-- Nota sotto il disegno: «Illustrazione schematica, non in scala.»
+- Nota sotto il disegno: «Illustrazione schematica, non in scala. Spessori dalla stratigrafia della parete perimetrale.»
 
 Realizzazioni (solo con P1_OK «sì»)
 - H2: «Alcune case realizzate da {P1_NOME}»
@@ -331,7 +339,7 @@ FAQ
 5. «Quanto costa il servizio di {BRAND}?» — «{COSTO_SERVIZIO}»
 6. «Posso portare il progetto del mio architetto?» — «Sì. L'impresa partner può partire da un progetto già fatto o prepararne uno con te.»
 7. «In che zona lavorate?» — «{ZONA}. Se sei fuori zona scrivici lo stesso: ti diciamo se possiamo aiutarti.»
-8. «Com'è fatta la struttura?» — «{SISTEMA}.»
+8. «Com'è fatta la struttura?» — «{SISTEMA}. Da fuori a dentro: rasatura di {SP_RASATURA}, isolante di {SP_ISOLANTE_ESTERNO}, calcestruzzo armato di {SP_CALCESTRUZZO}, isolante interno e controparete con lastre in gesso.»
 
 Chiusura
 - H2: «Parliamo della tua casa.» · testo: «Tre passaggi, un minuto. Ti risponde {REFERENTE}, {TEMPO_RISPOSTA}.» · CTA «Richiedi un preventivo»
@@ -369,7 +377,7 @@ Accessibilità:
 6. Pratiche commerciali (Codice del Consumo, artt. 20–23): niente urgenza finta, niente recensioni non verificabili, niente obblighi di legge presentati come vantaggi (per esempio «progettata secondo le norme antisismiche»).
 7. Partner: nomi, loghi e foto solo con autorizzazione scritta (P1_OK, P2_OK). Il credito delle foto è visibile.
 8. Prezzi: nessun prezzo al m² o «a partire da» senza un documento del partner che dica cosa comprende.
-9. Illustrazioni e immagini non reali hanno la dicitura «Illustrazione».
+9. Illustrazioni e immagini non reali hanno la dicitura «Illustrazione»; le foto vere hanno la dicitura «Foto» con il credito.
 10. Le foto passano senza metadati EXIF (niente coordinate GPS delle case dei clienti).
 
 ## §11 Elenco degli step

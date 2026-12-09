@@ -1,19 +1,20 @@
 import { useEffect, useRef } from 'react'
+import fase3Avif from '../assets/foto/bd-percorso-3-casseri-332.avif'
+import fase3Webp from '../assets/foto/bd-percorso-3-casseri-332.webp'
+import fase5Avif from '../assets/foto/bd-percorso-5-casa-finita-332.avif'
+import fase5Webp from '../assets/foto/bd-percorso-5-casa-finita-332.webp'
 import fase1Avif from '../assets/illustrazioni/bd-percorso-1-progetto-332.avif'
 import fase1Webp from '../assets/illustrazioni/bd-percorso-1-progetto-332.webp'
 import fase2Avif from '../assets/illustrazioni/bd-percorso-2-fondazioni-332.avif'
 import fase2Webp from '../assets/illustrazioni/bd-percorso-2-fondazioni-332.webp'
-import fase3Avif from '../assets/illustrazioni/bd-percorso-3-casseri-332.avif'
-import fase3Webp from '../assets/illustrazioni/bd-percorso-3-casseri-332.webp'
 import fase4Avif from '../assets/illustrazioni/bd-percorso-4-impianti-332.avif'
 import fase4Webp from '../assets/illustrazioni/bd-percorso-4-impianti-332.webp'
-import fase5Avif from '../assets/illustrazioni/bd-percorso-5-casa-finita-332.avif'
-import fase5Webp from '../assets/illustrazioni/bd-percorso-5-casa-finita-332.webp'
 import { tt } from '../content/bd-testi.ts'
 import immagini from '../content/immagini.json'
 import testi from '../content/testi.json'
 
-// File generati da studio/immagini.mjs (PERCORSO_AI): cinque riquadri verticali 2:3, AVIF con ripiego WebP.
+// File generati da studio/immagini.mjs (PERCORSO): cinque riquadri verticali 2:3, AVIF con ripiego WebP.
+// Il 3 e il 5 sono foto dell'archivio di Biodomus, gli altri illustrazioni AI del kit.
 const FASI = [
   { id: 'percorso-1-progetto', avif: fase1Avif, webp: fase1Webp },
   { id: 'percorso-2-fondazioni', avif: fase2Avif, webp: fase2Webp },
@@ -23,16 +24,18 @@ const FASI = [
 ]
 
 /**
- * Il percorso del cantiere in «Come funziona» (§2, §6.4): cinque illustrazioni AI, dal progetto alla casa finita.
- * La terza mostra il sistema di §2 (pareti in casseri isolanti con il calcestruzzo armato dentro), non il laterizio.
+ * Il percorso del cantiere in «Come funziona» (§2, §6.4): cinque riquadri, dal progetto alla casa finita.
+ * Il terzo è una foto vera del cantiere con le pareti in casseri isolanti, il quinto una casa finita dell'archivio;
+ * il primo, il secondo e il quarto sono illustrazioni di un cantiere tipo. Ogni riquadro dice cos'è («Foto» o
+ * «Illustrazione»), sotto il nome della fase, e lo dice anche l'alt.
  * Su mobile una striscia che si scorre di lato, con i bordi che sfumano nella pagina; da 1024 px cinque colonne.
- * La striscia si raggiunge anche da tastiera (tabIndex 0, con un nome) e la dicitura «Illustrazioni» è sempre visibile.
+ * La striscia si raggiunge anche da tastiera (tabIndex 0, con un nome).
  */
 export default function BdPercorso() {
   const striscia = useRef<HTMLDivElement>(null)
 
   // Il lazy loading del browser guarda solo in verticale: i riquadri fuori schermo a destra si caricherebbero solo
-  // scorrendo, con un attimo di vuoto. Quando la striscia si avvicina li carica tutti (cinque AVIF, circa 80 kB).
+  // scorrendo, con un attimo di vuoto. Quando la striscia si avvicina li carica tutti (cinque AVIF, circa 110 kB).
   useEffect(() => {
     const elemento = striscia.current
     if (!elemento || typeof IntersectionObserver === 'undefined') return
@@ -71,7 +74,10 @@ export default function BdPercorso() {
                   <span className="bd-percorso__numero" aria-hidden="true">
                     {String(i + 1).padStart(2, '0')}
                   </span>
-                  {testi.comeFunziona.percorso.fasi[i] ? tt(`comeFunziona.percorso.fasi.${i}`) : null}
+                  <span className="bd-percorso__testi">
+                    <span>{testi.comeFunziona.percorso.fasi[i] ? tt(`comeFunziona.percorso.fasi.${i}`) : null}</span>
+                    <span className="bd-percorso__tipo">{voce?.tipo === 'foto' ? tt('immagini.tagFoto') : tt('comuni.illustrazione')}</span>
+                  </span>
                 </span>
               </li>
             ))}

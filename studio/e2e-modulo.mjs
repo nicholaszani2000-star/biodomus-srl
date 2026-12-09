@@ -354,7 +354,7 @@ for (const angolo of ['famiglia', 'terreno', 'investo']) {
   const sezioniTab = [...new Set(percorso.map((p) => p.sezione).filter(Boolean))]
   const pulsantiStrati = percorso.filter((p) => /^sistema-strato-\d$/.test(p.id)).length
   esito(
-    percorso.at(-1)?.sezione === 'preventivo' && sezioniTab.includes('come-funziona') && pulsantiStrati === 4,
+    percorso.at(-1)?.sezione === 'preventivo' && sezioniTab.includes('come-funziona') && pulsantiStrati === 5,
     'tastiera: Tab dall\'ultima card attraverso le sezioni nuove fino al modulo',
     `${percorso.length} Tab: ${sezioniTab.join(' → ')}; ${pulsantiStrati} pulsanti degli strati; ultimo focus #${percorso.at(-1)?.id}`,
   )

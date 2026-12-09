@@ -60,7 +60,7 @@ export default function BdHero() {
         </figure>
       </div>
 
-      <BdIllustrazione id="villa-dal-disegno" sfumatura="verso-chiaro" subito />
+      <BdIllustrazione id="foto-villette" sfumatura="verso-chiaro" subito />
     </section>
   )
 }

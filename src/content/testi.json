@@ -38,13 +38,14 @@
       "sistema": "{SISTEMA_BREVE}"
     },
     "parete": {
-      "titolo": "Parete in prospettiva: isolante esterno, calcestruzzo armato, isolante interno, intonaco",
+      "titolo": "Parete in prospettiva: rasatura esterna, isolante esterno, calcestruzzo armato, isolante interno, controparete",
       "nota": "Illustrazione schematica, non in scala."
     },
     "fattiTitolo": "In breve"
   },
-  "illustrazioni": {
-    "dicitura": "Illustrazione"
+  "immagini": {
+    "foto": "Foto dall'archivio di {BRAND}",
+    "tagFoto": "Foto"
   },
   "perChi": {
     "titolo": "Per chi è {BRAND}",
@@ -95,7 +96,7 @@
       "titolo": "Il cantiere, fase per fase",
       "regione": "Le fasi del cantiere: scorri di lato",
       "fasi": ["Progetto", "Fondazioni", "Pareti in casseri isolanti", "Impianti", "Casa finita"],
-      "nota": "Illustrazioni: le fasi di un cantiere tipo, non foto di case costruite."
+      "nota": "Foto dall'archivio di {BRAND} per le pareti in casseri isolanti e la casa finita; illustrazioni di un cantiere tipo per le altre fasi."
     },
     "cta": "Richiedi un preventivo"
   },
@@ -136,28 +137,32 @@
     "testo": "{SISTEMA}. Struttura e isolamento nascono insieme.",
     "strati": [
       {
+        "titolo": "Rasatura e finitura esterna",
+        "testo": "Rasatura con rete e finitura ai silicati, {SP_RASATURA}: è la facciata che vedi da fuori."
+      },
+      {
         "titolo": "Strato isolante esterno",
-        "testo": "Il cassero isolante resta nella parete e fa da isolamento."
+        "testo": "Polistirene espanso, {SP_ISOLANTE_ESTERNO}: il cassero resta nella parete e fa da isolamento."
       },
       {
         "titolo": "Calcestruzzo armato",
-        "testo": "La struttura che porta la casa, con l'armatura in acciaio dentro il getto."
+        "testo": "{SP_CALCESTRUZZO} di getto con l'armatura in acciaio: la struttura che porta la casa."
       },
       {
         "titolo": "Strato isolante interno",
-        "testo": "Chiude l'isolamento verso l'interno."
+        "testo": "Polistirene espanso: l'altra faccia del cassero chiude l'isolamento verso l'interno."
       },
       {
-        "titolo": "Intonaco e finiture",
-        "testo": "Quello che vedi e tocchi ogni giorno."
+        "titolo": "Controparete interna",
+        "testo": "Un'intercapedine d'aria, una struttura da {SP_STRUTTURA} con pannello in fibra di vetro e due lastre in gesso da {SP_LASTRA}: la parete che vedi e tocchi in casa."
       }
     ],
     "fatti": {
       "classe": "Classe energetica {CLASSE} nelle ultime realizzazioni di {P1_NOME}",
       "garanzia": "{GARANZIA}"
     },
-    "nota": "Illustrazione schematica, non in scala.",
-    "disegno": "Parete in prospettiva, quattro strati da fuori a dentro: isolante esterno, calcestruzzo armato con l'armatura in acciaio, isolante interno, intonaco",
+    "nota": "Illustrazione schematica, non in scala. Spessori dalla stratigrafia della parete perimetrale.",
+    "disegno": "Parete in prospettiva, cinque strati da fuori a dentro: rasatura esterna, isolante esterno, calcestruzzo armato con l'armatura in acciaio, isolante interno, controparete con lastre in gesso",
     "stratiTitolo": "Gli strati, da fuori a dentro",
     "cta": "Richiedi un preventivo"
   },
@@ -477,7 +482,7 @@
       },
       {
         "domanda": "Com'è fatta la struttura?",
-        "risposta": "{SISTEMA}."
+        "risposta": "{SISTEMA}. Da fuori a dentro: rasatura di {SP_RASATURA}, isolante di {SP_ISOLANTE_ESTERNO}, calcestruzzo armato di {SP_CALCESTRUZZO}, isolante interno e controparete con lastre in gesso."
       }
     ]
   },

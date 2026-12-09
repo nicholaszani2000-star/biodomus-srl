@@ -2,7 +2,8 @@
 // Se l'anteprima non è già avviata, la avvia da solo e la chiude alla fine.
 // Browser, in ordine: Chromium di Playwright (PLAYWRIGHT_BROWSERS_PATH), Chromium o Chrome di sistema; senza browser salta.
 // Controlla: errori di console, scroll orizzontale a 390 px, variante giusta del titolo per angolo, primo schermo,
-// le due illustrazioni sfumate (ritaglio giusto per la larghezza, AVIF, dicitura «Illustrazione» visibile),
+// le due foto sfumate (ritaglio giusto per la larghezza, AVIF, dicitura «Foto dall'archivio…» visibile) e il percorso
+// del cantiere (foto e illustrazioni, ognuna con la sua dicitura sotto la fase),
 // logo e tema dell'header, la parete che si ricompone scorrendo, la barra mobile, una sola CTA primaria per schermata,
 // la riduzione del movimento a 390 e 1440 px. Dallo step 5: «Com'è fatta la casa» con lo strato 2 aperto (screenshot),
 // il tocco sullo strato nel disegno, la leggibilità a 390 px (tratti ≥ 1 px, testi ≥ 14 px, niente scroll orizzontale).
@@ -359,10 +360,10 @@ for (const vista of VISTE) {
     })
     esito(affollate.length === 0, `una CTA primaria per schermata ${etichetta}`, affollate.length ? affollate.join(', ') : 'mai più di una')
 
-    // §2: le due illustrazioni AI, sfumate, con il ritaglio giusto per la larghezza e la dicitura visibile
+    // §2: le due foto dell'archivio, sfumate, con il ritaglio giusto per la larghezza e la dicitura visibile
     if (angolo === 'famiglia') {
       const illustrazioni = []
-      for (const id of ['villa-dal-disegno', 'villa-tramonto']) {
+      for (const id of ['foto-villette', 'foto-casa-giardino']) {
         await pagina.evaluate((id) => {
           const figura = document.querySelector(`.bd-illustrazione--${id}`)
           const r = figura.getBoundingClientRect()
@@ -387,17 +388,19 @@ for (const vista of VISTE) {
           }, id),
         )
       }
-      const ritagli = vista.width < 768 ? ['villa-dal-disegno-672', 'villa-tramonto-640'] : ['villa-dal-disegno-1200', 'villa-tramonto-1052']
+      const ritagli = vista.width < 768 ? ['foto-villette-780', 'foto-casa-giardino-780'] : ['foto-villette-1170', 'foto-casa-giardino-1170']
       const ok = illustrazioni.every(
-        (x, i) => x.caricata && x.file.startsWith(`bd-${ritagli[i]}-`) && x.file.endsWith('.avif') && x.alt.startsWith('Illustrazione') && x.nota === 'Illustrazione' && x.notaVisibile,
+        (x, i) =>
+          x.caricata && x.file.startsWith(`bd-${ritagli[i]}-`) && x.file.endsWith('.avif') && x.alt.startsWith('Foto: ') && x.nota === "Foto dall'archivio di Biodomus" && x.notaVisibile,
       )
       esito(
         ok,
-        `illustrazioni sfumate ${vista.width}px`,
+        `foto sfumate ${vista.width}px`,
         illustrazioni.map((x) => `${x.id}: ${x.file}${x.caricata ? '' : ' (non caricata)'}, «${x.nota}» ${x.notaVisibile ? 'visibile' : 'nascosta'}`).join(' · '),
       )
       // Il percorso del cantiere in «Come funziona»: su mobile una striscia che si scorre di lato senza allargare la pagina,
-      // da 1024 px cinque colonne sulla stessa riga; il riquadro 3 è quello con i casseri isolanti
+      // da 1024 px cinque colonne sulla stessa riga; il riquadro 3 è la foto con i casseri isolanti; sotto ogni fase si legge
+      // «Foto» o «Illustrazione», come dice l'alt
       await pagina.evaluate(() => {
         const r = document.querySelector('.bd-percorso').getBoundingClientRect()
         window.scrollTo(0, window.scrollY + r.top - 90)
@@ -422,6 +425,12 @@ for (const vista of VISTE) {
           scorre: striscia.scrollWidth > striscia.clientWidth + 1,
           caricate: immagini.filter((i) => i.complete && i.naturalWidth > 0).length,
           terza: immagini[2]?.currentSrc.split('/').pop() ?? '',
+          tipi: fasi.map((f) => {
+            const tipo = f.querySelector('.bd-percorso__tipo')
+            const visibile = !!tipo && tipo.getClientRects().length > 0 && getComputedStyle(tipo).visibility === 'visible'
+            const atteso = f.querySelector('img')?.alt.startsWith('Foto: ') ? 'Foto' : 'Illustrazione'
+            return visibile && tipo.textContent.trim() === atteso ? atteso : `${tipo?.textContent.trim() ?? 'niente'}≠${atteso}`
+          }),
           nota: nota?.textContent.trim() ?? '',
           larghezzaPagina: document.documentElement.scrollWidth,
         }
@@ -430,13 +439,14 @@ for (const vista of VISTE) {
         percorso.fasi === 5 &&
         percorso.caricate === 5 &&
         percorso.terza.startsWith('bd-percorso-3-casseri-') &&
-        percorso.nota.startsWith('Illustrazioni') &&
+        percorso.tipi.join(',') === 'Illustrazione,Illustrazione,Foto,Illustrazione,Foto' &&
+        percorso.nota.startsWith("Foto dall'archivio di Biodomus") &&
         percorso.larghezzaPagina <= vista.width &&
         (vista.width < 1024 ? percorso.scorre : !percorso.scorre && percorso.righe === 1)
       esito(
         okPercorso,
         `percorso del cantiere ${vista.width}px`,
-        `${percorso.fasi} riquadri, ${percorso.caricate} caricati, il terzo è ${percorso.terza}; ${vista.width < 1024 ? (percorso.scorre ? 'striscia che scorre di lato' : 'striscia ferma') : `${percorso.righe} riga`}; pagina larga ${percorso.larghezzaPagina} px; «${percorso.nota.slice(0, 40)}…»`,
+        `${percorso.fasi} riquadri (${percorso.tipi.join(', ')}), ${percorso.caricate} caricati, il terzo è ${percorso.terza}; ${vista.width < 1024 ? (percorso.scorre ? 'striscia che scorre di lato' : 'striscia ferma') : `${percorso.righe} riga`}; pagina larga ${percorso.larghezzaPagina} px; «${percorso.nota.slice(0, 40)}…»`,
       )
 
       await pagina.evaluate(() => window.scrollTo(0, 0))
@@ -486,19 +496,19 @@ for (const vista of VISTE) {
   })
   await senzaFissi(pagina, () => pagina.screenshot({ path: join(USCITA, `sistema-strato-2-${vista.width}.png`) }))
   esito(
-    stato.espansi === 'false,true,false,false' && stato.visibili === 'no,sì,no,no' && stato.attivo === '2' && stato.esplodi === 0 && errori.length === 0,
+    stato.espansi === 'false,true,false,false,false' && stato.visibili === 'no,sì,no,no,no' && stato.attivo === '2' && stato.esplodi === 0 && errori.length === 0,
     `«Com'è fatta la casa» con lo strato 2 aperto ${vista.width}px`,
     `aria-expanded ${stato.espansi}; riquadri visibili ${stato.visibili}; strato attivo nel disegno ${stato.attivo || 'nessuno'} (bordo ${stato.bordo}); parete ${stato.esplodi === 0 ? 'ricomposta' : `staccata a ${stato.esplodi}`}${errori.length ? `; errori: ${errori.join(' | ')}` : ''}`,
   )
 
-  // Tocco sullo strato 4 nel disegno: apre lo stesso riquadro del pulsante 4 (scorciatoia per il dito)
+  // Tocco sullo strato 4 nel disegno (l'isolante interno): apre lo stesso riquadro del pulsante 4 (scorciatoia per il dito)
   await pagina.evaluate(() => {
     const strato = document.querySelector('#sistema .bd-strato-4 rect')
     strato.dispatchEvent(new MouseEvent('click', { bubbles: true }))
   })
   await pagina.waitForTimeout(300)
   const dopoTocco = await pagina.evaluate(() => [...document.querySelectorAll('#sistema .bd-strati__pulsante')].map((b) => b.getAttribute('aria-expanded')).join(','))
-  esito(dopoTocco === 'false,false,false,true', `tocco sullo strato nel disegno ${vista.width}px`, `dopo il tocco sullo strato 4: aria-expanded ${dopoTocco}`)
+  esito(dopoTocco === 'false,false,false,true,false', `tocco sullo strato nel disegno ${vista.width}px`, `dopo il tocco sullo strato 4: aria-expanded ${dopoTocco}`)
 
   if (vista.width === 390) {
     const leggibile = await pagina.evaluate(() => {
@@ -703,7 +713,7 @@ for (const vista of VISTE) {
       js: document.documentElement.classList.contains('bd-js'),
       fondoHeader: getComputedStyle(header).backgroundColor,
       logoPositivo: positivo ? Number(getComputedStyle(positivo).opacity) : 0,
-      composta: strati.length === 4 && strati.every((t) => t === 'none' || t === 'matrix(1, 0, 0, 1, 0, 0)'),
+      composta: strati.length === 5 && strati.every((t) => t === 'none' || t === 'matrix(1, 0, 0, 1, 0, 0)'),
       quote: Number(getComputedStyle(svg.querySelector('[class*="-quote"]')).opacity),
       titolo: Number(getComputedStyle(document.querySelector('h1')).opacity),
       barra: getComputedStyle(document.querySelector('.bd-barra-mobile')).visibility,
@@ -757,7 +767,7 @@ for (const vista of VISTE) {
       lenis: document.documentElement.classList.contains('lenis'),
       rivela: document.documentElement.classList.contains('bd-rivela'),
       titolo: Number(getComputedStyle(document.querySelector('h1')).opacity),
-      composta: strati.length === 4 && strati.every((t) => t === 'none'),
+      composta: strati.length === 5 && strati.every((t) => t === 'none'),
       quote: quote ? Number(getComputedStyle(quote).opacity) : 0,
     }
   })
@@ -770,7 +780,7 @@ for (const vista of VISTE) {
     const elenco = document.querySelector('#come-funziona .bd-passaggi')
     const riquadro = document.getElementById('sistema-strato-3-testo')
     return {
-      sistemaComposta: strati.length === 4 && strati.every((t) => t === 'none'),
+      sistemaComposta: strati.length === 5 && strati.every((t) => t === 'none'),
       traccia: elenco ? getComputedStyle(elenco).getPropertyValue('--bd-traccia').trim() : '',
       linea: elenco ? getComputedStyle(elenco, '::before').transform : '',
       animazione: riquadro ? getComputedStyle(riquadro).animationName : '',
